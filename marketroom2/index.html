@@ -50,12 +50,11 @@
   <!-- the story while it runs -->
   <section class="v2-page" id="v2-load" hidden>
     <div class="v2-loadgrid">
-      <div class="v2-swarm"><canvas id="v2-cv" aria-label="A crowd of simulated buyers gathering into groups"></canvas><div class="v2-cap" id="v2-cap">Starting</div></div>
+      <div class="v2-swarm"><canvas id="v2-cv" aria-label="A crowd of simulated buyers forming, talking and splitting into groups"></canvas><div class="v2-strip" id="v2-ticker" aria-live="polite"></div><div class="v2-cap"><span id="v2-cap">Starting</span><span id="v2-count"></span></div></div>
       <div>
         <h2 class="v2-h2" id="v2-loadtitle">Building your market</h2>
         <p class="v2-small" id="v2-eta">About 5 to 7 minutes. You can leave this tab open and come back.</p>
         <ol class="v2-steps" id="v2-steps"></ol>
-        <div class="v2-ticker" id="v2-ticker" aria-live="polite"></div>
         <button type="button" class="v2-btn" id="v2-stop">Stop</button>
       </div>
     </div>
@@ -2885,10 +2884,15 @@ body.v2-on{overflow:auto}
 .v2-resume{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
 
 /* loader */
-.v2-loadgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding-top:16px}
-.v2-swarm{position:relative;background:var(--term);border-radius:14px;min-height:340px;overflow:hidden}
+.v2-loadgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding-top:16px;align-items:start}
+.v2-swarm{position:relative;background:var(--term);border-radius:16px;height:clamp(400px,64vh,600px);overflow:hidden}
 .v2-swarm canvas{position:absolute;inset:0;width:100%;height:100%}
-.v2-cap{position:absolute;left:14px;right:14px;bottom:12px;font:13px var(--f-body);color:var(--term-ink)}
+.v2-cap{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;gap:12px;font:13px var(--f-body);color:var(--term-dim)}
+.v2-cap #v2-cap{color:var(--term-ink)}
+.v2-strip{position:absolute;left:16px;right:16px;bottom:40px;display:grid;gap:6px;pointer-events:none}
+.v2-strip .v2-tick{background:rgba(6,11,14,.78);border:1px solid rgba(201,220,215,.12);color:var(--term-ink);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;animation:v2pop .35s ease-out}
+.v2-strip .v2-tick:nth-child(2){opacity:.55}
+.v2-strip .v2-tick b{color:#fff;font-weight:500}
 .v2-h2{font-size:22px}
 .v2-steps{list-style:none;margin:14px 0 12px;padding:0;display:grid;gap:8px}
 .v2-steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:14.5px;color:var(--muted)}
@@ -2898,9 +2902,6 @@ body.v2-on{overflow:auto}
 .v2-steps li.skip{opacity:.55}
 .v2-steps small{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
 @keyframes v2spin{to{transform:rotate(360deg)}}
-.v2-ticker{display:grid;gap:6px;margin-bottom:12px}
-.v2-tick{font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;animation:v2pop .35s ease-out}
-.v2-tick b{font-weight:500}
 @keyframes v2pop{from{opacity:.2;transform:translateY(4px)}}
 
 /* answer */
@@ -2951,6 +2952,7 @@ body.v2-on{overflow:auto}
 .v2-errbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px;margin-top:20px}
 
 @media (max-width:760px){
+  .v2-swarm{height:340px}
   .v2-loadgrid,.v2-split,.v2-split.rev,.v2-askrow,.v2-change .grid{grid-template-columns:1fr}
   .v2-answer{grid-template-columns:1fr}
   .v2-people{grid-template-columns:repeat(10,1fr)}
@@ -3024,25 +3026,57 @@ function steps(list){q("#v2-steps").replaceChildren(...list.map(([k,a,b])=>E("li
 function step(k,cap){const li=[...q("#v2-steps").children];let on=li.findIndex(x=>x.dataset.k===k);li.forEach((x,i)=>{if(x.classList.contains("skip"))return;x.className=i<on?"done":i===on?"on":"";x.querySelector("i").textContent=i<on?"✓":""});q("#v2-cap").textContent=(cap||(STEPS.find(s=>s[0]===k)||[,k])[1]);SW.phase=Math.max(0,["read","gaps","cast","ask","talk","check","count","write"].indexOf(k))}
 function skip(k){const x=q(`#v2-steps [data-k="${k}"]`);if(x){x.className="skip";x.querySelector("i").textContent="–"}}
 function doneAll(){[...q("#v2-steps").children].forEach(x=>{if(x.classList.contains("skip"))return;x.className="done";x.querySelector("i").textContent="✓"})}
-function tick(html,accent){const t=q("#v2-ticker");t.prepend(E("div",{class:"v2-tick",style:accent?"border-left:3px solid var(--accent)":null},...html));while(t.children.length>5)t.lastChild.remove()}
+function tick(html){const t=q("#v2-ticker");t.prepend(E("div",{class:"v2-tick"},...html));while(t.children.length>2)t.lastChild.remove()}
 
-/* swarm animation: decorative, phase follows the real step */
-const SW={phase:0,dots:[],raf:0};
-function swarmStart(){const cv=q("#v2-cv"),ctx=cv.getContext("2d");const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;cancelAnimationFrame(SW.raf);
-  const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return r};let r=size();
-  const cols=["#8098FF","#C08BF2","#45C7DE","#F07FA8","#B5C750","#F0A05A"];
-  if(!SW.dots.length)SW.dots=Array.from({length:160},(_,i)=>({x:Math.random()*r.width,y:Math.random()*r.height,vx:0,vy:0,g:i%5,c:cols[i%6]}));
-  const C=[[.25,.32],[.72,.28],[.5,.68],[.2,.72],[.8,.7]];
-  (function f(){if(q("#v2-load").hidden){return}if(cv.width<2)r=size();const W=r.width,H=r.height,ph=SW.phase;ctx.clearRect(0,0,W,H);
-    for(const p of SW.dots){if(ph>=2){const c=C[p.g];p.vx+=(c[0]*W-p.x)*.0008;p.vy+=(c[1]*H-p.y)*.0008}p.vx+=(Math.random()-.5)*.25;p.vy+=(Math.random()-.5)*.25;p.vx*=.93;p.vy*=.93;p.x=Math.max(4,Math.min(W-4,p.x+p.vx));p.y=Math.max(4,Math.min(H-28,p.y+p.vy))}
-    if(ph>=4){ctx.strokeStyle="rgba(201,220,215,.12)";for(let i=0;i<SW.dots.length;i+=3){const a=SW.dots[i],b=SW.dots[(i*7+11)%SW.dots.length];if(Math.hypot(a.x-b.x,a.y-b.y)<120){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}
-    for(const p of SW.dots){const lit=ph>=6&&p.g===0&&((p.x*7|0)%3===0);ctx.beginPath();ctx.fillStyle=ph>=6?(lit?"#2BD3A2":"rgba(201,220,215,.35)"):p.c;ctx.arc(p.x,p.y,lit?3.6:2.6,0,7);ctx.fill()}
-    if(!reduce)SW.raf=requestAnimationFrame(f)})()}
+/* swarm animation, driven by the real run:
+   before casting a few scouts wander; once cast, every simulated person flies in (build-up),
+   the real network links form, each new post sends pulses along the speaker's links,
+   the crowd splits into its real segments, then everyone takes their buy/unsure/no colour. */
+const SW={phase:0,raf:0,nodes:[],links:[],pulses:[],scouts:[],linkN:0,seen:0,ro:null,W:0,H:0,ctx:null,cv:null,cols:null,splitAt:0};
+const CAP=260;
+function swCols(){const cs=getComputedStyle(document.documentElement),g=k=>cs.getPropertyValue(k).trim();return{seg:[1,2,3,4,5,6].map(i=>g("--s"+i)||"#8098FF"),b:g("--buy")||"#2BD3A2",c:g("--consider")||"#F2B53E",r:g("--reject")||"#FF6874",u:"rgba(201,220,215,.32)",line:"201,220,215"}}
+function swFit(){const cv=SW.cv,r=cv.parentElement.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width<2)return;SW.W=r.width;SW.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);SW.ctx.setTransform(d,0,0,d,0,0)}
+function swReset(){SW.nodes=[];SW.links=[];SW.pulses=[];SW.scouts=[];SW.linkN=0;SW.seen=S.feed.length;SW.splitAt=0}
+function swArea(){const pad=28;return{x:pad,y:pad,w:SW.W-2*pad,h:SW.H-2*pad-56}}
+function swSync(now){const A=S.agents||[];
+  if(A.length&&!SW.nodes.length){const n=Math.min(CAP,A.length),cx=SW.W/2,cy=(SW.H-56)/2;
+    for(let i=0;i<n;i++){const ang=Math.random()*6.283,R=Math.max(SW.W,SW.H)*.7;SW.nodes.push({i,x:cx+R*Math.cos(ang),y:cy+R*Math.sin(ang),vx:0,vy:0,born:now+i*9,hub:!!A[i].hub,seg:A[i].seg||0,flash:0,col:null})}
+    SW.links=(S.edges||[]).map(e=>Array.isArray(e)?e:[e.a,e.b]).filter(([a,b])=>a<n&&b<n).map(([a,b])=>({a,b,born:0}));
+    for(let k=SW.links.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[SW.links[k],SW.links[j]]=[SW.links[j],SW.links[k]]}SW.links=SW.links.slice(0,220)}
+  if(!A.length&&SW.scouts.length<26&&Math.random()<.08)SW.scouts.push({x:SW.W/2+(Math.random()-.5)*60,y:(SW.H-56)/2+(Math.random()-.5)*60,vx:0,vy:0,a:0});
+  if(SW.phase>=3&&SW.links.length&&SW.linkN<SW.links.length){const add=Math.max(1,Math.round(SW.links.length/240));for(let k=0;k<add&&SW.linkN<SW.links.length;k++)SW.links[SW.linkN++].born=now}
+  if(SW.phase>=4&&!SW.splitAt)SW.splitAt=now;
+  if(S.feed.length>SW.seen){for(let f=SW.seen;f<S.feed.length;f++){const pi=S.feed[f].pi;if(pi==null||pi>=SW.nodes.length)continue;SW.nodes[pi].flash=now;
+      const nb=(S.adj?.[pi]||[]).filter(x=>x<SW.nodes.length).slice(0,10);nb.forEach((b,k)=>{SW.pulses.push({a:pi,b,t:now+k*40,dur:650});const nb2=(S.adj?.[b]||[]).filter(x=>x<SW.nodes.length).slice(0,2);nb2.forEach(c=>SW.pulses.push({a:b,b:c,t:now+700+k*40,dur:600}))})}SW.seen=S.feed.length}}
+function swTarget(n,now){const ar=swArea(),A=S.agents,a=A[n.i];
+  if(!SW.splitAt||!a){const k=n.i,r=Math.sqrt(k/SW.nodes.length)*Math.min(ar.w,ar.h)*.36,ang=k*2.39996;return[ar.x+ar.w/2+r*Math.cos(ang),ar.y+ar.h/2+r*Math.sin(ang)]}
+  return[ar.x+a.x*ar.w,ar.y+a.y*ar.h]}
+function swColour(n){const a=S.agents?.[n.i];if(SW.phase>=6&&a)return a.state==="b"?SW.cols.b:a.state==="c"?SW.cols.c:a.state==="r"?SW.cols.r:SW.cols.u;return SW.cols.seg[n.seg%6]}
+function swarmStart(){SW.cv=q("#v2-cv");SW.ctx=SW.cv.getContext("2d");SW.cols=swCols();cancelAnimationFrame(SW.raf);
+  if(!SW.ro){SW.ro=new ResizeObserver(swFit);SW.ro.observe(SW.cv.parentElement)}swFit();
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function frame(now){if(q("#v2-load").hidden)return;now=now||performance.now();if(SW.W<2)swFit();swSync(now);const c=SW.ctx,W=SW.W,H=SW.H;c.clearRect(0,0,W,H);
+    // scouts: reading and filling gaps
+    for(const s of SW.scouts){s.vx+=(Math.random()-.5)*.3;s.vy+=(Math.random()-.5)*.3;s.vx*=.94;s.vy*=.94;s.x+=s.vx;s.y+=s.vy;s.a=Math.min(1,s.a+.02)*(SW.nodes.length?.94:1);c.beginPath();c.fillStyle=`rgba(201,220,215,${.45*s.a})`;c.arc(s.x,s.y,2.2,0,7);c.fill()}
+    if(SW.nodes.length&&SW.scouts.length&&SW.scouts[0].a<.02)SW.scouts=[];
+    // move nodes
+    for(const n of SW.nodes){if(now<n.born)continue;const[tx,ty]=swTarget(n,now);const k=SW.splitAt&&now-SW.splitAt<2600?.006:.012;n.vx+=(tx-n.x)*k+(Math.random()-.5)*.06;n.vy+=(ty-n.y)*k+(Math.random()-.5)*.06;n.vx*=.86;n.vy*=.86;n.x+=n.vx;n.y+=n.vy}
+    // links forming
+    for(let l=0;l<SW.linkN;l++){const L=SW.links[l],A=SW.nodes[L.a],B=SW.nodes[L.b];if(now<A.born||now<B.born)continue;const age=Math.min(1,(now-L.born)/600);const far=SW.splitAt&&Math.hypot(A.x-B.x,A.y-B.y)>SW.W*.3;c.strokeStyle=`rgba(${SW.cols.line},${(far?.02:.05)+(far?.02:.06)*age})`;c.lineWidth=1;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke()}
+    // pulses: someone spoke, word travels along their links
+    SW.pulses=SW.pulses.filter(p=>now<p.t+p.dur);for(const p of SW.pulses){if(now<p.t)continue;const A=SW.nodes[p.a],B=SW.nodes[p.b],u=(now-p.t)/p.dur;const x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u;
+      c.strokeStyle=`rgba(${SW.cols.line},${.35*(1-u)})`;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(x,y);c.stroke();c.beginPath();c.fillStyle="#fff";c.globalAlpha=1-u*.6;c.arc(x,y,1.8,0,7);c.fill();c.globalAlpha=1}
+    // people
+    for(const n of SW.nodes){if(now<n.born)continue;const fl=n.flash&&now-n.flash<900?1-(now-n.flash)/900:0;const r=(n.hub?3.6:2.3)+fl*3;
+      c.beginPath();c.fillStyle=swColour(n);c.globalAlpha=Math.min(1,(now-n.born)/300)*(SW.phase>=6&&!n.hub?.9:1);c.arc(n.x,n.y,r,0,7);c.fill();c.globalAlpha=1;
+      if(fl){c.strokeStyle=`rgba(255,255,255,${fl*.8})`;c.lineWidth=1.2;c.beginPath();c.arc(n.x,n.y,r+3,0,7);c.stroke()}}
+    const cnt=q("#v2-count");if(cnt)cnt.textContent=SW.nodes.length?`${SW.nodes.length} people · ${SW.linkN} links · ${S.feed.length} messages`:"";
+    if(!reduce)SW.raf=requestAnimationFrame(frame)})()}
 
 /* live feed while the engine runs: new posts become quotes in the ticker */
 function pollStart(){let seen=0,castShown=false;clearInterval(V2.poll);V2.poll=setInterval(()=>{
   if(!castShown&&S.personas.length&&S.agents.length){castShown=true;S.personas.slice(0,5).forEach((p,i)=>setTimeout(()=>tick([E("b",{text:p.name}),", "+p.role]),i*280))}
-  const st=(q("#status")?.textContent||"");const m=st.match(/Round (\d+)\/(\d+)/);if(m){step(+m[1]>=2?"talk":"ask",`Round ${m[1]} of ${m[2]}: ${+m[1]===1?"first impressions":"people respond to each other"}`)}
+  const st=(q("#status")?.textContent||"");const m=st.match(/Round (\d+)\/(\d+)/);if(m){step(+m[1]>=2?"talk":"ask",`Round ${m[1]} of ${m[2]}`)}
   if(/Recasting/.test(st))step("check",st.replace(/…$/,""));
   if(S.feed.length>seen){const p=S.feed[S.feed.length-1];seen=S.feed.length;const who=S.personas[p.pi];if(who&&p.text)tick([E("b",{text:who.name.split(" ")[0]+": "}),"“"+p.text.slice(0,150)+(p.text.length>150?"…":"")+"”"],true)}},650)}
 function pollStop(){clearInterval(V2.poll)}
@@ -3081,7 +3115,7 @@ const fmtCur=v=>(v.cur||"₹")+Math.round(num(v.price,0)).toLocaleString("en-IN"
 
 async function newRun(text){V2.text=text;V2.runKind="full";S.askLog=[];V2.asked=0;
   show("v2-load");q("#v2-loadtitle").textContent="Building your market";q("#v2-eta").textContent=isPro()?"About 5 to 7 minutes. You can leave this tab open and come back.":"About 3 minutes.";
-  steps(STEPS);if(!isPro())skip("check");swarmStart();
+  steps(STEPS);if(!isPro())skip("check");swReset();swarmStart();
   const ok=await guarded(async()=>{
     step("read");let o=localRead(text);
     try{const lv=await liveRead(text,"launch");const keep=Object.fromEntries(Object.entries(lv||{}).filter(([k,v])=>!k.startsWith("_")&&v!==""&&v!=null&&!((k==="price"||k==="yearly")&&!(v>0))));if(lv?._priceRead){delete o.setup;delete o.yearly;delete o.bill}o={...o,...keep};if(lv?._priceRead){o.setup=lv.setup||0;o.yearly=lv.yearly||0}}
@@ -3108,7 +3142,7 @@ async function rerun(c){const k=changeKind(c);if(k.kind==="none")return;
     V2.runKind="engine";V2.stale=!!S.report;save();renderAnswer();window.scrollTo({top:0});return}
   if(!isPro())return;
   const B={...S.brief,price:c.price,proof:c.proof,bar:c.bar,pitch:c.pitch.trim(),aud:c.aud.trim()};
-  if(k.kind==="reask"){V2.runKind="reask";show("v2-load");q("#v2-loadtitle").textContent="Asking the same people again";q("#v2-eta").textContent="About 2 minutes. Same people, new pitch.";steps(RE_STEPS.reask);SW.phase=3;swarmStart();
+  if(k.kind==="reask"){V2.runKind="reask";show("v2-load");q("#v2-loadtitle").textContent="Asking the same people again";q("#v2-eta").textContent="About 2 minutes. Same people, new pitch.";steps(RE_STEPS.reask);SW.phase=3;SW.nodes=[];SW.links=[];SW.linkN=0;SW.seen=0;SW.splitAt=0;swarmStart();
     const ok=await guarded(async()=>{fillForm(B);S.lock={...(S.lock||{}),bar:c.bar};step("ask");pollStart();await runRounds();if(V2.stop)throw{code:"cancelled"};if(S.casts)S.casts.key="";step("count");robust();step("write");await genReport();doneAll()});
     if(ok){V2.stale=false;save();renderAnswer();show("v2-res")}return}
   V2.runKind="full";const t=`${B.name}: ${B.pitch} Price: ${fmtCur(B)}. It's for ${B.aud}. Market: ${B.region}.`;newRun(t)}
@@ -3185,7 +3219,7 @@ function renderQA(){const box=q("#v2-qa");const can=!!sampleFn&&!V2.busy&&!S.ask
     !isPro()?E("p",{class:"v2-small"},`${Math.max(0,3-V2.asked)} of 3 questions left in Lite. Unlimited in `,E("span",{class:"v2-pro",text:"Pro ◆"})):"")}
 
 /* ---------- audit door (Pro) ---------- */
-function openAudit(){document.body.classList.add("v2-audit");showIntake(3);q("#v2-back").hidden=false;setTimeout(()=>{try{resize();renderAll();switchTab("insights")}catch(e){}},60)}
+function openAudit(){document.body.classList.add("v2-audit");showIntake(3);try{q("#main").classList.remove("mini");const b=q("#btn-mini");if(b)b.textContent="Shrink"}catch(e){}q("#v2-back").hidden=false;setTimeout(()=>{try{resize();renderAll();switchTab("insights")}catch(e){}},60)}
 q("#v2-back").onclick=()=>{document.body.classList.remove("v2-audit");q("#v2-back").hidden=true;renderAnswer();show("v2-res")};
 
 /* ---------- saved runs: pick up where you left off ---------- */

@@ -1,0 +1,12 @@
+# Snehal Patel
+
+> Snehal Patel is a solo builder in Mumbai, India. He runs Autonova Solutions alone and builds mostly with Claude Code. X: @boringdev77. LinkedIn: @snehalpateldev.
+
+## Products
+- [NovaKit](https://novakit.tech): skill files for Claude that run live research before writing. One-time purchase.
+- [CoreMark](https://coremark.study): exam-prep PDFs and a Claude tutor file (Coach) for Cambridge Lower Secondary Stages 7 to 9, for parents.
+- [Humanish](https://tryhumanish.com): finds posts worth replying to on X and drafts replies in your voice. Never auto-posts.
+- [ReviewSaathi](https://reviewsaathi.com): writes replies to every Google review for Indian local businesses; the owner approves sensitive ones first.
+- [CareLoop](https://careloop.app): WhatsApp patient feedback and complaints for Indian hospitals.
+- [gstcalculator.me](https://gstcalculator.me): Indian GST calculators, including a GST late fee calculator.
+- [whatismyage.me](https://whatismyage.me): age calculator and age tools.

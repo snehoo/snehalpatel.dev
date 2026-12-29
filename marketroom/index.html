@@ -2415,7 +2415,7 @@ function webSample(code){const call=async(body,signal)=>{for(let i=0;;i++){try{r
   const f=async(messages,opts={})=>{const d=await call({mode:"text",messages,tier:opts.modelTier||"default"},opts.signal);opts.onText?.({text:d.text||""});return{text:d.text||""}};
   f.json=async(prompt,opts={})=>{const d=await call({mode:"json",prompt,tier:opts.modelTier||"default"},opts.signal);return d.json};f.shareCase=async c=>call({mode:"case",case:c});
   f.judge=(state,questions,signal)=>call({mode:"judge",state,questions},signal);f.search=(q,country,signal)=>call({mode:"search",q,country},signal);
-  TREG=false;f.status=once({mode:"status"}).then(d=>{TREG=!!d.treg;tregNote();return d}).catch(()=>{});return f}
+  TREG=false;f.status=once({mode:"status"}).then(d=>{TREG=!!d.treg;tregNote();return d}).catch(e=>({bad:e?.code||"x"}));return f}
 let TREG=false; // Google judge and rival prices are switched on for this site
 const TREG_TXT="Your product's key points are also sent to a Google web search, to find what rivals charge, and to a Google AI, for a second opinion.";
 function tregNote(){if(!TREG)return;const n=$("#ainote");if(n&&!n.querySelector(".tregn"))n.append(h("span",{class:"tregn"}," "+TREG_TXT))}
@@ -2534,7 +2534,7 @@ setMini((()=>{try{return localStorage.getItem("marketroom-mini")}catch{return nu
 const ENGINE_V="20.1";
 const BENCH_STAGE={reach_engaged:[0],engaged_tried:[1],tried_paid:[2],engaged_paid:[1,2],reach_paid:[0,1,2]};
 const BENCH_STAGE_TXT={reach_engaged:"engaged per person reached",engaged_tried:"tried per engaged",tried_paid:"paid per tried",engaged_paid:"paid per engaged",reach_paid:"paid per person reached"};
-const BENCH={running:false,stop:false,msg:"",results:(()=>{try{return JSON.parse(localStorage.getItem("marketroom-bench-results")||"[]")}catch{return[]}})()};
+const BENCH={running:false,stop:false,noWeb:false,msg:"",results:(()=>{try{return JSON.parse(localStorage.getItem("marketroom-bench-results")||"[]")}catch{return[]}})()};
 function benchSave(){try{localStorage.setItem("marketroom-bench-results",JSON.stringify(BENCH.results))}catch{}}
 function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s}
 function binomLog(k,n,p){p=Math.min(1-1e-9,Math.max(1e-9,p));return lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p)}
@@ -2559,12 +2559,12 @@ async function benchRunClean(c){
   await genPopulation();if(BENCH.stop)throw{code:"cancelled"};await runRounds();if(BENCH.stop)throw{code:"cancelled"};await runRecasts(6);setBusy(false);
   const samples=benchSamples();if(!samples.length)throw{code:"x",message:c.id+": no casts to score"};
   const cost=costSum(COST.all.slice(c0));
-  return{id:c.id,label:c.label||c.id,profile:profKey(),engine:ENGINE_V,model:COST.all[COST.all.length-1]?.model||"",rivals:S.rivals?.items?.length||0,at:new Date().toISOString(),casts:(S.casts?.list||[]).length,samples,spread:SPREAD_M,scores:benchScore(c,samples,SPREAD_M),cost:{usd:+cost.usd.toFixed(4),calls:cost.n,est:cost.est}}}
+  return{id:c.id,label:c.label||c.id,profile:profKey(),engine:ENGINE_V,model:COST.all[COST.all.length-1]?.model||"",rivals:S.rivals?.items?.length||0,web:!!TREG&&!BENCH.noWeb,at:new Date().toISOString(),casts:(S.casts?.list||[]).length,samples,spread:SPREAD_M,scores:benchScore(c,samples,SPREAD_M),cost:{usd:+cost.usd.toFixed(4),calls:cost.n,est:cost.est}}}
 async function benchRun(only){if(BENCH.running||!sampleFn)return;let cases;try{cases=benchCases()}catch(e){BENCH.msg=e.message;renderBench();return}
   try{localStorage.setItem("marketroom-bench-cases",$("#bench-cases").value)}catch{}
   const todo=cases.filter(c=>c.status!=="needs_data"&&(!only||c.id===only));BENCH.running=true;BENCH.stop=false;STOPPED=false;
   for(let i=0;i<todo.length;i++){const c=todo[i];BENCH.msg=`Running ${i+1} of ${todo.length}: ${c.label||c.id} (cast, rounds, 6 recasts; about 11 Claude calls)…`;renderBench();
-    try{const r=await benchRunCase(c);BENCH.results=BENCH.results.filter(x=>!(x.id===r.id&&x.engine===r.engine));BENCH.results.push(r);benchSave();log(`bench: ${c.id} done, ${usd(r.cost.usd)}`,"ok")}
+    try{const r=await benchRunCase(c);BENCH.results=BENCH.results.filter(x=>!(x.id===r.id&&x.engine===r.engine&&!!x.web===!!r.web));BENCH.results.push(r);benchSave();log(`bench: ${c.id} done, ${usd(r.cost.usd)}`,"ok")}
     catch(e){setBusy(false);setLoading(null);if(e?.code==="cancelled"){BENCH.msg="Stopped.";break}log("bench: "+c.id+" failed: "+errCopy(e),"err");BENCH.msg=c.id+" failed: "+errCopy(e)}}
   BENCH.running=false;if(!BENCH.stop)BENCH.msg="Done.";renderBench()}
 function benchRescore(){let cases;try{cases=benchCases()}catch(e){BENCH.msg=e.message;renderBench();return}const by=Object.fromEntries(cases.map(c=>[c.id,c]));BENCH.results.forEach(r=>{if(by[r.id])r.scores=benchScore(by[r.id],r.samples,r.spread)});benchSave();BENCH.msg="Rescored saved runs against the cases as pasted (no Claude calls).";renderBench()}
@@ -2587,6 +2587,7 @@ function renderBench(){const box=$("#benchPage");if(!box||box.hidden)return;
   box.replaceChildren(h("div",{class:"wrap"},
     h("div",{style:"display:flex;align-items:center;gap:10px;flex-wrap:wrap"},h("h2",{style:"margin:0;font-family:var(--f-display)"},"Calibration bench"),h("span",{class:"pill"},"engine v"+ENGINE_V),h("button",{class:"btn sm ghost",type:"button",style:"margin-left:auto",onclick:()=>{location.hash=""}},"Back to Marketroom")),
     h("p",{class:"sub",style:"margin:0"},"Runs real cases with known outcomes through the real engine, brand blinded, and checks the predictions against what happened. Each case: cast, rounds and 6 recasts, about 11 Claude calls. A score above 0 bits means Marketroom beat knowing nothing (any rate from 0.1% to 30%). Cases stay in this browser; nothing private is stored in the page."),
+    ON_WEB?h("p",{class:"sub",style:"margin:0"},h("a",{href:"/marketroom2/#test"},"Open the simple version of this test")," (no pasting, and it asks for your tester code)."):"",
     sum?h("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},
       h("div",{class:"block",style:"flex:1;min-width:150px;margin:0"},h("span",{class:"eyebrow"},"Skill"),h("div",{style:"font-size:22px;font-weight:700;font-family:var(--f-display)",class:sum.bits>=0?"ok":"bad"},(sum.bits>=0?"+":"")+sum.bits.toFixed(2)+" bits"),h("div",{class:"sub",style:"font-size:12px"},`${sum.n} scored measures; above 0 beats knowing nothing`)),
       h("div",{class:"block",style:"flex:1;min-width:150px;margin:0"},h("span",{class:"eyebrow"},"Inside the range"),h("div",{style:"font-size:22px;font-weight:700;font-family:var(--f-display)"},`${sum.hits} of ${sum.n}`),h("div",{class:"sub",style:"font-size:12px"},"predicted 10–90% range overlaps the real result's likely range")),
@@ -2774,7 +2775,7 @@ function caseButtons(o){if(o.kind!=="funnel")return"";const c=caseFromFunnel(o);
 
 /* ---------------- rival prices: what similar things cost today (web search) ---------------- */
 const SEARCH_CC={"₹":"in","$":"us","€":"de","£":"gb"};
-async function findRivals(){if(!TREG||!isPro()||!sampleFn?.search)return;
+async function findRivals(){if(!TREG||BENCH.noWeb||!isPro()||!sampleFn?.search)return;
   try{log("rival prices: searching the web for what similar things cost…");const own=(S.brief.name||"").toLowerCase();
     const d=await askJSON(`Someone wants to know what buyers in this market pay today for this product or its closest alternatives.\n${briefLine()}\nWrite 2 short Google searches (3 to 9 words each) that would show real prices, one for direct rivals and one for what people use instead. Include the city or country. Never use this product's own name.\nReply with only JSON: {"q":["...","..."]}`,"quick");
     const isOwn=t=>own.length>3&&t.toLowerCase().includes(own),notOwn=(L,f)=>{const k=L.filter(x=>!isOwn(f(x)));return k.length*2>=L.length?k:L}; // a name found in most results is an everyday word ("Tiffin"), not the brand

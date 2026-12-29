@@ -11,74 +11,85 @@
 <body>
 <div id="v2" class="v2">
   <header class="v2-top">
-    <a class="v2-mark" href="./" aria-label="Marketroom, start again"><i>MR</i><b>Marketroom</b></a>
-    <div class="v2-plan" role="group" aria-label="Plan">
-      <button type="button" data-plan="lite">Lite</button>
-      <button type="button" data-plan="pro">Pro ◆</button>
-    </div>
+    <a class="v2-mark" id="v2-home" href="./"><i aria-hidden="true"></i><b>Marketroom</b></a>
+    <button type="button" class="v2-link" id="v2-totest">Test its guesses</button>
   </header>
 
-  <!-- one box -->
-  <section class="v2-page" id="v2-input">
-    <div class="v2-lede">
-      <h1>Will people buy it? Describe it and find out</h1>
-      <p>Say what it does, who it's for, where they are and the price, the way you'd tell a friend. Marketroom builds a crowd of realistic buyers, lets them talk, and tells you in plain words who would pay and what would change their mind.</p>
-    </div>
-    <div class="v2-resume" id="v2-resume" hidden></div>
-    <label for="v2-text" class="v2-label">Your product, in your words</label>
-    <textarea id="v2-text" rows="6" placeholder="Example: TiffinTrack brings home-cooked lunch to your office every weekday. You pick a cook near you and skip any day on WhatsApp. ₹2,999 a month for 22 lunches. For people working in offices in Mumbai and Pune. No customers yet."></textarea>
-    <div class="v2-label" id="v2-chips-label">What I picked up so far</div>
-    <div class="v2-chips" id="v2-chips" aria-live="polite"></div>
-    <div class="v2-ask" id="v2-ask" hidden>
-      <p>Two quick things would make the answer sharper. Skip them and I'll make a careful guess and show it next to the result.</p>
-      <div class="v2-askrow">
-        <label for="v2-who">Who is it for<input id="v2-who" placeholder="e.g. office workers in Mumbai and Pune"></label>
-        <label for="v2-price">Price<input id="v2-price" placeholder="e.g. ₹2,999 a month"></label>
-      </div>
-    </div>
-    <div class="v2-code" id="v2-code" hidden>
-      <label for="v2-codein">Tester code<input id="v2-codein" type="password" autocomplete="off" placeholder="Needed for live runs during the beta"></label>
-      <button type="button" class="v2-btn" id="v2-unlock">Unlock</button>
-    </div>
-    <div class="v2-go">
-      <button type="button" class="v2-btn primary" id="v2-run">Run the market</button>
-      <p id="v2-hint"></p>
-    </div>
-    <p class="v2-small" id="v2-priv" hidden></p>
-    <p class="v2-small">Simulated people, not real buyers. Use the answer to decide what to test, then test it for real.</p>
+  <!-- the code, asked once -->
+  <section class="v2-page" id="v2-code" hidden>
+    <h1>Type your tester code</h1>
+    <p class="v2-help">You only do this once on this browser.</p>
+    <form id="v2-codeform" class="v2-form" novalidate>
+      <label class="v2-sr" for="v2-codein">Tester code</label>
+      <input id="v2-codein" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label class="v2-check"><input type="checkbox" id="v2-codeshow"> Show what I type</label>
+      <p class="v2-msg" id="v2-codemsg" role="alert" hidden></p>
+      <button type="submit" class="v2-btn primary" id="v2-unlock">Open Marketroom</button>
+    </form>
+    <p class="v2-help">No code? <button type="button" class="v2-link" id="v2-ex1">See an example answer</button></p>
   </section>
 
-  <!-- the story while it runs -->
-  <section class="v2-page" id="v2-load" hidden>
-    <div class="v2-loadgrid">
-      <div class="v2-swarm"><canvas id="v2-cv" aria-label="A crowd of simulated buyers forming, talking and splitting into groups"></canvas><div class="v2-strip" id="v2-ticker" aria-live="polite"></div><div class="v2-cap"><span id="v2-cap">Starting</span><span id="v2-count"></span></div></div>
-      <div>
-        <h2 class="v2-h2" id="v2-loadtitle">Building your market</h2>
-        <p class="v2-small" id="v2-eta">About 5 to 7 minutes. You can leave this tab open and come back.</p>
-        <ol class="v2-steps" id="v2-steps"></ol>
-        <button type="button" class="v2-btn" id="v2-stop">Stop</button>
+  <!-- one question at a time -->
+  <section class="v2-page" id="v2-input" hidden>
+    <div class="v2-resume" id="v2-resume" hidden></div>
+    <div class="v2-dots" id="v2-dots" role="img"></div>
+    <form id="v2-form" class="v2-form" novalidate>
+      <div data-q="1">
+        <h1><label for="v2-text">What do you want to sell?</label></h1>
+        <p class="v2-help">Tell it like you'd tell a friend. Two sentences is plenty.</p>
+        <textarea id="v2-text" rows="5"></textarea>
+        <p class="v2-help">Stuck? <button type="button" class="v2-link" id="v2-fill">Put an example in the box</button></p>
       </div>
-    </div>
+      <div data-q="2" hidden>
+        <h1><label for="v2-price">How much does it cost?</label></h1>
+        <p class="v2-help" id="v2-pricehelp"></p>
+        <div class="v2-money"><span id="v2-cur">₹</span><input id="v2-price" inputmode="decimal" autocomplete="off"></div>
+        <div class="v2-pick" id="v2-bill" role="group" aria-label="How often they pay">
+          <button type="button" data-b="month">Every month</button><button type="button" data-b="one-time">Just once</button><button type="button" data-b="year">Every year</button>
+        </div>
+      </div>
+      <div data-q="3" hidden>
+        <h1><label for="v2-who">Who would buy it?</label></h1>
+        <p class="v2-help" id="v2-whohelp"></p>
+        <input id="v2-who" autocomplete="off">
+      </div>
+      <div data-q="4" hidden>
+        <h1>Ready to ask the crowd?</h1>
+        <div class="v2-sum" id="v2-sum"></div>
+        <p class="v2-help" id="v2-plan"></p>
+      </div>
+      <p class="v2-msg" id="v2-msg" role="alert" hidden></p>
+      <div class="v2-go">
+        <button type="submit" class="v2-btn primary" id="v2-next">Next</button>
+        <button type="button" class="v2-btn" id="v2-skip" hidden></button>
+        <button type="button" class="v2-link" id="v2-prev" hidden>Back</button>
+      </div>
+      <p class="v2-small" id="v2-priv" hidden></p>
+    </form>
+    <p class="v2-help" id="v2-doors">New here? <button type="button" class="v2-link" id="v2-ex2">See an example answer</button></p>
+  </section>
+
+  <!-- waiting -->
+  <section class="v2-page" id="v2-load" hidden>
+    <h1 id="v2-loadtitle" aria-live="polite">Reading your idea</h1>
+    <div class="v2-bar" id="v2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p class="v2-help" id="v2-eta"></p>
+    <div class="v2-swarm"><canvas id="v2-cv" aria-hidden="true"></canvas><div class="v2-strip" id="v2-ticker"></div></div>
+    <div class="v2-go"><button type="button" class="v2-btn" id="v2-stop">Stop</button></div>
   </section>
 
   <!-- the answer -->
   <section class="v2-page" id="v2-res" hidden>
     <section class="v2-answer" id="v2-answer"></section>
-    <section class="v2-scale" id="v2-scale"></section>
-    <div class="v2-split">
-      <section class="v2-card" id="v2-reasons"></section>
-      <section class="v2-card" id="v2-fixes"></section>
-    </div>
-    <div class="v2-split rev">
-      <section class="v2-card" id="v2-price-card"></section>
-      <section class="v2-card" id="v2-sure"></section>
-    </div>
-    <section class="v2-card" id="v2-assumed"></section>
-    <section class="v2-card" id="v2-change"></section>
-    <section class="v2-card" id="v2-qa"></section>
-    <section class="v2-audit" id="v2-audit"></section>
-    <div class="v2-go"><button type="button" class="v2-btn" id="v2-new">Start a new idea</button><p class="v2-small" id="v2-cost"></p></div>
+    <section class="v2-part" id="v2-fixes"></section>
+    <section class="v2-part" id="v2-reasons"></section>
+    <section class="v2-part" id="v2-price-card"></section>
+    <section class="v2-part" id="v2-now"></section>
+    <details class="v2-more" id="v2-more"><summary>See the details</summary><div id="v2-details"></div></details>
   </section>
+
+  <!-- does it guess right? -->
+  <section class="v2-page" id="v2-test" hidden></section>
 
   <section class="v2-page" id="v2-err" hidden></section>
 </div>
@@ -2490,7 +2501,7 @@ function webSample(code){const call=async(body,signal)=>{for(let i=0;;i++){try{r
   const f=async(messages,opts={})=>{const d=await call({mode:"text",messages,tier:opts.modelTier||"default"},opts.signal);opts.onText?.({text:d.text||""});return{text:d.text||""}};
   f.json=async(prompt,opts={})=>{const d=await call({mode:"json",prompt,tier:opts.modelTier||"default"},opts.signal);return d.json};f.shareCase=async c=>call({mode:"case",case:c});
   f.judge=(state,questions,signal)=>call({mode:"judge",state,questions},signal);f.search=(q,country,signal)=>call({mode:"search",q,country},signal);
-  TREG=false;f.status=once({mode:"status"}).then(d=>{TREG=!!d.treg;tregNote();return d}).catch(()=>{});return f}
+  TREG=false;f.status=once({mode:"status"}).then(d=>{TREG=!!d.treg;tregNote();return d}).catch(e=>({bad:e?.code||"x"}));return f}
 let TREG=false; // Google judge and rival prices are switched on for this site
 const TREG_TXT="Your product's key points are also sent to a Google web search, to find what rivals charge, and to a Google AI, for a second opinion.";
 function tregNote(){if(!TREG)return;const n=$("#ainote");if(n&&!n.querySelector(".tregn"))n.append(h("span",{class:"tregn"}," "+TREG_TXT))}
@@ -2609,7 +2620,7 @@ setMini((()=>{try{return localStorage.getItem("marketroom-mini")}catch{return nu
 const ENGINE_V="20.1";
 const BENCH_STAGE={reach_engaged:[0],engaged_tried:[1],tried_paid:[2],engaged_paid:[1,2],reach_paid:[0,1,2]};
 const BENCH_STAGE_TXT={reach_engaged:"engaged per person reached",engaged_tried:"tried per engaged",tried_paid:"paid per tried",engaged_paid:"paid per engaged",reach_paid:"paid per person reached"};
-const BENCH={running:false,stop:false,msg:"",results:(()=>{try{return JSON.parse(localStorage.getItem("marketroom-bench-results")||"[]")}catch{return[]}})()};
+const BENCH={running:false,stop:false,noWeb:false,msg:"",results:(()=>{try{return JSON.parse(localStorage.getItem("marketroom-bench-results")||"[]")}catch{return[]}})()};
 function benchSave(){try{localStorage.setItem("marketroom-bench-results",JSON.stringify(BENCH.results))}catch{}}
 function lnFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s}
 function binomLog(k,n,p){p=Math.min(1-1e-9,Math.max(1e-9,p));return lnFact(n)-lnFact(k)-lnFact(n-k)+k*Math.log(p)+(n-k)*Math.log(1-p)}
@@ -2634,12 +2645,12 @@ async function benchRunClean(c){
   await genPopulation();if(BENCH.stop)throw{code:"cancelled"};await runRounds();if(BENCH.stop)throw{code:"cancelled"};await runRecasts(6);setBusy(false);
   const samples=benchSamples();if(!samples.length)throw{code:"x",message:c.id+": no casts to score"};
   const cost=costSum(COST.all.slice(c0));
-  return{id:c.id,label:c.label||c.id,profile:profKey(),engine:ENGINE_V,model:COST.all[COST.all.length-1]?.model||"",rivals:S.rivals?.items?.length||0,at:new Date().toISOString(),casts:(S.casts?.list||[]).length,samples,spread:SPREAD_M,scores:benchScore(c,samples,SPREAD_M),cost:{usd:+cost.usd.toFixed(4),calls:cost.n,est:cost.est}}}
+  return{id:c.id,label:c.label||c.id,profile:profKey(),engine:ENGINE_V,model:COST.all[COST.all.length-1]?.model||"",rivals:S.rivals?.items?.length||0,web:!!TREG&&!BENCH.noWeb,at:new Date().toISOString(),casts:(S.casts?.list||[]).length,samples,spread:SPREAD_M,scores:benchScore(c,samples,SPREAD_M),cost:{usd:+cost.usd.toFixed(4),calls:cost.n,est:cost.est}}}
 async function benchRun(only){if(BENCH.running||!sampleFn)return;let cases;try{cases=benchCases()}catch(e){BENCH.msg=e.message;renderBench();return}
   try{localStorage.setItem("marketroom-bench-cases",$("#bench-cases").value)}catch{}
   const todo=cases.filter(c=>c.status!=="needs_data"&&(!only||c.id===only));BENCH.running=true;BENCH.stop=false;STOPPED=false;
   for(let i=0;i<todo.length;i++){const c=todo[i];BENCH.msg=`Running ${i+1} of ${todo.length}: ${c.label||c.id} (cast, rounds, 6 recasts; about 11 Claude calls)…`;renderBench();
-    try{const r=await benchRunCase(c);BENCH.results=BENCH.results.filter(x=>!(x.id===r.id&&x.engine===r.engine));BENCH.results.push(r);benchSave();log(`bench: ${c.id} done, ${usd(r.cost.usd)}`,"ok")}
+    try{const r=await benchRunCase(c);BENCH.results=BENCH.results.filter(x=>!(x.id===r.id&&x.engine===r.engine&&!!x.web===!!r.web));BENCH.results.push(r);benchSave();log(`bench: ${c.id} done, ${usd(r.cost.usd)}`,"ok")}
     catch(e){setBusy(false);setLoading(null);if(e?.code==="cancelled"){BENCH.msg="Stopped.";break}log("bench: "+c.id+" failed: "+errCopy(e),"err");BENCH.msg=c.id+" failed: "+errCopy(e)}}
   BENCH.running=false;if(!BENCH.stop)BENCH.msg="Done.";renderBench()}
 function benchRescore(){let cases;try{cases=benchCases()}catch(e){BENCH.msg=e.message;renderBench();return}const by=Object.fromEntries(cases.map(c=>[c.id,c]));BENCH.results.forEach(r=>{if(by[r.id])r.scores=benchScore(by[r.id],r.samples,r.spread)});benchSave();BENCH.msg="Rescored saved runs against the cases as pasted (no Claude calls).";renderBench()}
@@ -2662,6 +2673,7 @@ function renderBench(){const box=$("#benchPage");if(!box||box.hidden)return;
   box.replaceChildren(h("div",{class:"wrap"},
     h("div",{style:"display:flex;align-items:center;gap:10px;flex-wrap:wrap"},h("h2",{style:"margin:0;font-family:var(--f-display)"},"Calibration bench"),h("span",{class:"pill"},"engine v"+ENGINE_V),h("button",{class:"btn sm ghost",type:"button",style:"margin-left:auto",onclick:()=>{location.hash=""}},"Back to Marketroom")),
     h("p",{class:"sub",style:"margin:0"},"Runs real cases with known outcomes through the real engine, brand blinded, and checks the predictions against what happened. Each case: cast, rounds and 6 recasts, about 11 Claude calls. A score above 0 bits means Marketroom beat knowing nothing (any rate from 0.1% to 30%). Cases stay in this browser; nothing private is stored in the page."),
+    ON_WEB?h("p",{class:"sub",style:"margin:0"},h("a",{href:"/marketroom2/#test"},"Open the simple version of this test")," (no pasting, and it asks for your tester code)."):"",
     sum?h("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},
       h("div",{class:"block",style:"flex:1;min-width:150px;margin:0"},h("span",{class:"eyebrow"},"Skill"),h("div",{style:"font-size:22px;font-weight:700;font-family:var(--f-display)",class:sum.bits>=0?"ok":"bad"},(sum.bits>=0?"+":"")+sum.bits.toFixed(2)+" bits"),h("div",{class:"sub",style:"font-size:12px"},`${sum.n} scored measures; above 0 beats knowing nothing`)),
       h("div",{class:"block",style:"flex:1;min-width:150px;margin:0"},h("span",{class:"eyebrow"},"Inside the range"),h("div",{style:"font-size:22px;font-weight:700;font-family:var(--f-display)"},`${sum.hits} of ${sum.n}`),h("div",{class:"sub",style:"font-size:12px"},"predicted 10–90% range overlaps the real result's likely range")),
@@ -2849,7 +2861,7 @@ function caseButtons(o){if(o.kind!=="funnel")return"";const c=caseFromFunnel(o);
 
 /* ---------------- rival prices: what similar things cost today (web search) ---------------- */
 const SEARCH_CC={"₹":"in","$":"us","€":"de","£":"gb"};
-async function findRivals(){if(!TREG||!isPro()||!sampleFn?.search)return;
+async function findRivals(){if(!TREG||BENCH.noWeb||!isPro()||!sampleFn?.search)return;
   try{log("rival prices: searching the web for what similar things cost…");const own=(S.brief.name||"").toLowerCase();
     const d=await askJSON(`Someone wants to know what buyers in this market pay today for this product or its closest alternatives.\n${briefLine()}\nWrite 2 short Google searches (3 to 9 words each) that would show real prices, one for direct rivals and one for what people use instead. Include the city or country. Never use this product's own name.\nReply with only JSON: {"q":["...","..."]}`,"quick");
     const isOwn=t=>own.length>3&&t.toLowerCase().includes(own),notOwn=(L,f)=>{const k=L.filter(x=>!isOwn(f(x)));return k.length*2>=L.length?k:L}; // a name found in most results is an everyday word ("Tiffin"), not the brand
@@ -2944,199 +2956,219 @@ setBusy(false);showIntake(1);
 
 <style>
 /* Marketroom 2 layer.
-   Direction (unslop): Product: tells a founder in plain words whether people would buy, from a simulated crowd.
-   Character: patient, plain-spoken, a little curious. World: a street survey at a market, clipboard and tally.
-   Moments: the live crowd while it runs, and the 100-people answer. Signature: the 100-people grid.
-   Chrome stays on the existing neutral ramp with one accent; colour lives only in the two moments. */
+   Direction: a founder asks a crowd one thing at a time and gets a plain answer.
+   Character: patient, plain-spoken, a little curious. World: a street survey at a market.
+   Moments: the live crowd while it runs, and the 100 people in the answer. Signature: the 100 people.
+   One column, one question, one main button. Colour lives in the two moments. */
 body.v2-on .app{display:none}
 body.v2-on.v2-audit .app{display:flex}
 body.v2-on.v2-audit #v2{display:none}
 body.v2-on{overflow:auto}
-.v2{min-height:100%;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--f-body);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.v2{--person:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Ccircle cx='10' cy='6.2' r='5'/%3E%3Cpath d='M1.5 24v-3.5a8.5 8.5 0 0 1 17 0V24z'/%3E%3C/svg%3E");
+  min-height:100%;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body);
+  padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:0 80px}
 .v2 *{box-sizing:border-box}
+.v2 [hidden]{display:none!important}
 .v2 h1,.v2 h2,.v2 h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.15}
+.v2 h1{font-size:clamp(30px,6vw,40px)}
+.v2 h2{font-size:22px}
+.v2 h3{font-size:18px}
+.v2 b{font-weight:500}
 .v2 p{margin:0}
-.v2-top{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:20px 8px}
-.v2-mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
-.v2-mark i{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 13px var(--f-display);font-style:normal}
+.v2-top,.v2-page{max-width:640px;margin:0 auto}
+.v2-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:20px}
+.v2-mark{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;min-height:44px}
+.v2-mark i,.v2-people i{background:currentColor;-webkit-mask:var(--person) center/contain no-repeat;mask:var(--person) center/contain no-repeat}
+.v2-mark i{width:20px;height:24px}
 .v2-mark b{font:600 19px var(--f-display)}
-.v2-plan{margin-left:auto;display:flex;gap:4px;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
-.v2-plan button{border:0;background:none;border-radius:7px;padding:5px 12px;font:500 13.5px var(--f-body);color:var(--muted);cursor:pointer}
-.v2-plan button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink)}
-.v2-page{max-width:880px;margin:0 auto;display:grid;gap:16px}
-.v2-lede{display:grid;gap:8px;padding-block:20px 12px}
-.v2-lede h1{font-size:clamp(28px,4.4vw,42px);max-width:20ch}
-.v2-lede p{color:var(--muted);max-width:62ch;font-size:16px}
-.v2-label{font-size:13.5px;font-weight:500;color:var(--muted)}
-.v2 textarea,.v2 input,.v2 select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:15.5px/1.55 var(--f-body);padding:12px 14px}
-.v2 textarea{resize:vertical;min-height:150px}
-.v2 textarea:focus,.v2 input:focus,.v2 select:focus{outline:none;border-color:var(--accent)}
+.v2-page{display:grid;gap:20px;padding-top:24px}
+.v2-page>*{min-width:0}
+.v2-form,.v2-form>div{display:grid;gap:16px;min-width:0}
+.v2-help{color:var(--muted)}
+.v2-small{font-size:15px;color:var(--muted)}
+.v2-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .v2 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.v2-chips{display:flex;flex-wrap:wrap;gap:8px}
-.v2-chip{display:inline-flex;gap:7px;align-items:baseline;border-radius:8px;padding:4px 12px;font-size:13.5px;background:var(--panel);border:1px solid var(--line);max-width:100%}
-.v2-chip i{font-style:normal;font-weight:600;font-size:12px}
-.v2-chip.got i{color:var(--buy)}.v2-chip.ass i{color:var(--consider)}.v2-chip.need i{color:var(--reject)}
-.v2-chip b{font-weight:500}
-.v2-ask,.v2-code{display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.v2-code{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-.v2-askrow{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
-.v2 label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
-.v2-go{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.v2-go p{font-size:14px;color:var(--muted);max-width:56ch}
-.v2-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 16px;font:500 15px var(--f-body);cursor:pointer}
-.v2-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);padding:12px 22px}
-.v2-btn:disabled{opacity:.5;cursor:not-allowed}
-.v2-small{font-size:13px;color:var(--muted)}
-.v2-resume{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
 
-/* loader */
-.v2-loadgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding-top:16px;align-items:start}
-.v2-swarm{position:relative;background:var(--term);border-radius:16px;height:clamp(400px,64vh,600px);overflow:hidden}
+/* controls: always big, always clickable */
+.v2 textarea,.v2 input:not([type=checkbox]):not([type=file]){width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:18px/1.5 var(--f-body);padding:14px 16px}
+.v2 textarea{resize:vertical;min-height:150px}
+.v2 textarea:focus,.v2 input:focus{border-color:var(--accent);outline:none}
+.v2-btn{min-height:52px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:12px 24px;font:500 17px/1.3 var(--f-body);cursor:pointer;text-align:center}
+.v2-btn:hover{border-color:var(--muted)}
+.v2-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.v2-btn.primary:hover{filter:brightness(1.06)}
+.v2-link{border:0;background:none;padding:10px 0;margin:-10px 0;color:var(--accent);font:inherit;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.v2-top .v2-link{font-size:15px;margin:0}
+.v2-go{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.v2-check{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:16px;min-height:32px;cursor:pointer}
+.v2-check input{width:20px;height:20px;accent-color:var(--accent)}
+.v2-msg{border-left:4px solid var(--consider);padding:8px 14px;background:var(--panel)}
+.v2-dots{display:flex;gap:6px}
+.v2-dots i{height:6px;flex:1;max-width:64px;border-radius:3px;background:var(--line)}
+.v2-dots i.on{background:var(--accent)}
+.v2-money{display:flex;align-items:center;gap:12px}
+.v2-money span{font:500 28px var(--f-body)}
+.v2 .v2-money input{font-size:24px;max-width:240px;font-variant-numeric:tabular-nums}
+.v2-pick{display:flex;flex-wrap:wrap;gap:8px}
+.v2-pick button{min-height:48px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:10px 18px;font:500 16px var(--f-body);cursor:pointer}
+.v2-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.v2-sum{display:grid;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);padding:0 18px}
+.v2-sum>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.v2-sum>div:first-child{border-top:0}
+.v2-sum span{font-size:15px;color:var(--muted);grid-column:1}
+.v2-sum p{grid-column:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.v2-sum .v2-link{grid-column:2;grid-row:1/span 2}
+.v2-resume{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.v2-resume span{flex:1;min-width:200px}
+
+/* waiting */
+.v2-bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.v2-bar i{display:block;height:100%;width:2%;background:var(--accent);border-radius:6px;transition:width .8s ease-out}
+.v2-swarm{position:relative;background:var(--term);border-radius:16px;height:clamp(300px,48vh,440px);overflow:hidden}
 .v2-swarm canvas{position:absolute;inset:0;width:100%;height:100%}
-.v2-cap{position:absolute;left:16px;right:16px;bottom:12px;display:flex;justify-content:space-between;gap:12px;font:13px var(--f-body);color:var(--term-dim)}
-.v2-cap #v2-cap{color:var(--term-ink)}
-.v2-strip{position:absolute;left:16px;right:16px;bottom:40px;display:grid;gap:6px;pointer-events:none}
-.v2-strip .v2-tick{background:rgba(6,11,14,.78);border:1px solid rgba(201,220,215,.12);color:var(--term-ink);border-radius:10px;padding:8px 12px;font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;animation:v2pop .35s ease-out}
-.v2-strip .v2-tick:nth-child(2){opacity:.55}
-.v2-strip .v2-tick b{color:#fff;font-weight:500}
-.v2-h2{font-size:22px}
-.v2-steps{list-style:none;margin:14px 0 12px;padding:0;display:grid;gap:8px}
-.v2-steps li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;font-size:14.5px;color:var(--muted)}
-.v2-steps li i{width:16px;height:16px;margin-top:3px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:10px;display:grid;place-items:center}
-.v2-steps li.on{color:var(--ink);font-weight:500}.v2-steps li.on i{border-color:var(--accent);border-top-color:transparent;animation:v2spin .8s linear infinite}
-.v2-steps li.done{color:var(--ink)}.v2-steps li.done i{background:var(--buy);border-color:var(--buy);color:var(--panel)}
-.v2-steps li.skip{opacity:.55}
-.v2-steps small{display:block;font-size:12.5px;color:var(--muted);font-weight:400}
-@keyframes v2spin{to{transform:rotate(360deg)}}
+.v2-strip{position:absolute;left:12px;right:12px;bottom:12px;pointer-events:none}
+.v2-tick{background:rgba(6,11,14,.82);border:1px solid rgba(201,220,215,.14);color:var(--term-ink);border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;animation:v2pop .35s ease-out}
+.v2-tick b{color:#fff}
 @keyframes v2pop{from{opacity:.2;transform:translateY(4px)}}
 
 /* answer */
-.v2-answer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:24px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin-top:16px}
-.v2-light{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;text-align:center;font:600 15px/1.15 var(--f-display);color:var(--ink);padding:8px;border:6px solid currentColor;background:var(--panel-2)}
-.v2-light span{color:var(--ink)}
-.v2-answer h2{font-size:clamp(24px,3.4vw,34px)}
-.v2-answer p{margin-top:6px;font-size:16px;max-width:60ch}
-.v2-people{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:400px;margin-top:14px}
-.v2-people i{aspect-ratio:1;border-radius:50% 50% 40% 40%;background:var(--unaware)}
-.v2-people i.y{background:var(--buy)}
-.v2-scale{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;background:var(--panel)}
-.v2-scale div{padding:9px 12px;border-right:1px solid var(--line)}
-.v2-scale div:last-child{border-right:0}
-.v2-scale div.here{background:var(--accent-soft)}
-.v2-scale b{display:block;font-weight:500;font-variant-numeric:tabular-nums}
-.v2-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
-.v2-split.rev{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-.v2-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;align-content:start}
-.v2-card h3{font-size:18px}
-.v2-row{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}
-.v2-row:first-of-type{border-top:0;padding-top:0}
-.v2-row .q{color:var(--muted);font-size:13.5px}
-.v2-fix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}
-.v2-fix:first-of-type{border-top:0;padding-top:0}
-.v2-fix .up{color:var(--buy);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
-.v2-fix .tag{font-size:12.5px;color:var(--muted)}
-.v2-meter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12.5px;color:var(--muted)}
-.v2-meter span{border-top:6px solid var(--line);padding-top:4px}
-.v2-meter span.on{border-top-color:var(--accent);color:var(--ink);font-weight:500}
-.v2-ass{display:grid;grid-template-columns:152px minmax(0,1fr);gap:4px 16px;font-size:14.5px}
-.v2-ass b{font-weight:500}
-.v2-change{display:grid;gap:12px}
-.v2-change .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.v2-verdict{display:flex;gap:12px;align-items:baseline;border-radius:10px;padding:10px 12px;font-size:14px;background:var(--panel-2)}
-.v2-verdict b{font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
-.v2-verdict.free b{color:var(--buy)}.v2-verdict.some b{color:var(--consider)}.v2-verdict.full b{color:var(--reject)}
-.v2-qchips{display:flex;flex-wrap:wrap;gap:8px}
-.v2-qchips button{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:5px 11px;font:13.5px var(--f-body);color:var(--ink);cursor:pointer}
+.v2-answer{display:grid;gap:16px}
+.v2-word{display:flex;align-items:center;gap:12px;font:600 18px var(--f-body)}
+.v2-word i{width:18px;height:18px;border-radius:50%;background:currentColor;flex:none}
+.v2-word span{color:var(--ink)}
+.v2-people{display:grid;grid-template-columns:repeat(20,1fr);gap:6px 4px;padding:18px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.v2-people i{aspect-ratio:20/24;color:var(--unaware);opacity:.55}
+.v2-people i.y{color:var(--buy);opacity:1}
+.v2-people i.g{color:var(--consider);opacity:1}
+.v2-key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px}
+.v2-key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--c)}
+.v2-note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:grid;gap:10px;justify-items:start}
+.v2-part{display:grid;gap:12px;padding-top:24px;border-top:1px solid var(--line)}
+.v2-list{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:n}
+.v2-list li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 8px;counter-increment:n}
+.v2-list li::before{content:counter(n);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.v2-list li>*{grid-column:2}
+.v2-list li>:first-child{grid-row:1}
+.v2-list .up{color:var(--buy);font-size:16px}
+.v2-list .q{color:var(--muted);font-size:16px}
+.v2-box{display:grid;gap:14px;padding:18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.v2-box label.l{font-weight:500}
 .v2-thread{display:grid;gap:10px}
-.v2-bubble{background:var(--panel-2);border-radius:12px;padding:11px 14px;font-size:14.5px;white-space:pre-wrap}
-.v2-bubble.me{justify-self:end;background:var(--accent-soft);max-width:82%}
-.v2-qform{display:flex;gap:8px}
-.v2-audit{border:1px dashed var(--line);border-radius:16px;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14.5px}
-.v2-audit p{flex:1;min-width:240px;color:var(--muted)}
-.v2-pro{color:var(--accent);font-weight:500}
-.v2-back{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:var(--accent-ink);font:500 14.5px var(--f-body);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.18)}
-.v2-errbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px;margin-top:20px}
+.v2-bubble{background:var(--panel-2);border-radius:12px;padding:12px 16px;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.v2-bubble.me{justify-self:end;background:var(--accent-soft);max-width:86%}
+.v2-more{border-top:1px solid var(--line);padding-top:8px}
+.v2-more summary{cursor:pointer;font-weight:500;padding:12px 0;color:var(--accent)}
+.v2-more>div{display:grid;gap:24px;padding-top:8px}
+.v2-more section{display:grid;gap:8px;font-size:16px}
+.v2-more dl{margin:0;display:grid;gap:10px}
+.v2-more dt{font-weight:500}.v2-more dd{margin:0;color:var(--muted)}
+.v2-more ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.v2-more a{color:inherit}
+.v2-back{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;border:0;border-radius:12px;padding:14px 20px;background:var(--accent);color:var(--accent-ink);font:500 16px var(--f-body);cursor:pointer}
 
-@media (max-width:760px){
-  .v2-swarm{height:340px}
-  .v2-loadgrid,.v2-split,.v2-split.rev,.v2-askrow,.v2-change .grid{grid-template-columns:1fr}
-  .v2-answer{grid-template-columns:1fr}
-  .v2-people{grid-template-columns:repeat(10,1fr)}
-  .v2-scale{grid-template-columns:1fr 1fr}
-  .v2-ass{grid-template-columns:1fr}
-  .v2-code{grid-template-columns:1fr}
+/* the test */
+.v2-cases{display:grid;gap:12px}
+.v2-case{display:grid;gap:8px;padding:16px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.v2-case header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.v2-case.on{border-color:var(--accent)}
+.v2-grade{white-space:nowrap;margin-left:6px;font-weight:500;font-size:16px}
+.v2-grade::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+.v2-pair{display:grid;grid-template-columns:128px minmax(0,1fr);gap:2px 12px;font-size:16px}
+.v2-pair span{color:var(--muted)}
+.v2-pair b{font-variant-numeric:tabular-nums}
+.v2-case .v2-link{font-size:15px}
+
+@media (max-width:560px){
+  .v2-people{grid-template-columns:repeat(10,1fr);padding:16px 40px}
+  .v2-go .v2-btn{width:100%}
+  .v2-pick button{flex:1 1 100%}
 }
-@media (prefers-reduced-motion:reduce){.v2 *{animation:none!important}}
-.v2-riv{margin-top:14px;font-size:14.5px}
-.v2-riv ul{margin:6px 0;padding-left:18px;display:grid;gap:4px}
-.v2-riv a{color:inherit}
+@media (prefers-reduced-motion:reduce){.v2 *{animation:none!important;transition:none!important}}
 
 </style>
 <script>
-/* Marketroom 2: one box in, one plain answer out. Drives the v1 engine underneath; v1's full view becomes the Pro audit. */
+/* Marketroom 2: one question at a time in, one plain answer out, and a one-button test of its own guesses.
+   Drives the v1 engine underneath; v1's full view opens as the audit.
+   House rules: no dead buttons (a button that can't act says why), one main button per screen, every count is "in 1,000". */
 (function(){
 "use strict";
 const q=s=>document.querySelector(s);
 const E=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[x,v]of Object.entries(a)){if(v==null||v===false)continue;if(x==="text")e.textContent=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}for(const c of k.flat()){if(c==null||c===false||c==="")continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
-const one=v=>v>=10?String(Math.round(v)):v>=1?v.toFixed(1).replace(/\.0$/,""):v>=.1?v.toFixed(1):"less than 0.1";
-const KEY="mr2-last",V2={assumed:[],text:"",runKind:"full",busy:false,stop:false,poll:null,asked:0,at:0,noReport:false};
+const btn=(t,fn,main)=>E("button",{class:"v2-btn"+(main?" primary":""),type:"button",onclick:fn},t);
+const link=(t,fn)=>E("button",{class:"v2-link",type:"button",onclick:fn},t);
+const n1=v=>Math.round(v).toLocaleString("en-IN");
+const inK=v=>v>=1?n1(v):"fewer than 1"; // buyers in 1,000
+const KEY="mr2-last",DRAFT="mr2-draft",CASES="marketroom-bench-cases";
+const V2={assumed:[],text:"",ov:null,runKind:"full",busy:false,stop:false,poll:null,at:0,noReport:false,prev:null,example:false,open:""};
 document.body.classList.add("v2-on");
 try{document.title="Marketroom: will people buy it?"}catch(e){}
+const PAGES=["v2-code","v2-input","v2-load","v2-res","v2-test","v2-err"];
+function show(id){PAGES.forEach(x=>q("#"+x).hidden=x!==id);q("#v2-totest").hidden=id==="v2-test"||id==="v2-load"||id==="v2-code";window.scrollTo({top:0})}
+function say(el,msg){el.textContent=msg||"";el.hidden=!msg}
+/* keep the screen awake and warn before closing while something is running */
+let lock=null;const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request("screen");else{await lock?.release();lock=null}}catch(e){}};
+window.addEventListener("beforeunload",e=>{if(V2.busy||BENCH.running){e.preventDefault();e.returnValue=""}});
 
-/* ---------- plan switch ---------- */
-function planButtons(){document.querySelectorAll(".v2-plan button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.plan===PLAN)))}
-document.querySelectorAll(".v2-plan button").forEach(b=>b.onclick=()=>{setPlan(b.dataset.plan);planButtons();if(!q("#v2-res").hidden)renderAnswer()});
-planButtons();
+/* ---------- tester code: asked once, checked at once ---------- */
+let after=()=>start();
+const CODE_MSG={bad_code:"That code isn't right. Check it and try again.",blocked:"Too many wrong tries. Wait an hour, then try again.",live_off:"Marketroom isn't switched on yet. You can still see an example."};
+function askCode(next,msg){after=next||(()=>start());show("v2-code");say(q("#v2-codemsg"),msg);q("#v2-codein").focus()}
+const needCode=next=>{if(sampleFn)return false;if(ON_WEB)askCode(next);else showErr("Open this page in Claude to run it.");return true};
+function forget(){try{localStorage.removeItem("marketroom-code")}catch(e){}sampleFn=null}
+q("#v2-codeshow").onchange=e=>{q("#v2-codein").type=e.target.checked?"text":"password"};
+q("#v2-codeform").onsubmit=async e=>{e.preventDefault();const c=q("#v2-codein").value.trim(),m=q("#v2-codemsg"),b=q("#v2-unlock");if(b.dataset.busy)return;
+  if(!c){say(m,"Type your code in the box first.");q("#v2-codein").focus();return}
+  b.dataset.busy="1";b.textContent="Checking your code";say(m,"");const f=webSample(c),d=await f.status;delete b.dataset.busy;b.textContent="Open Marketroom";
+  if(d?.bad){say(m,CODE_MSG[d.bad]||"I couldn't check the code. Look at your internet connection and try again.");q("#v2-codein").select();return}
+  try{localStorage.setItem("marketroom-code",c)}catch(x){}sampleFn=f;q("#v2-codein").value="";log("tester code checked and saved","ok");priv();after()};
+function priv(){const p=q("#v2-priv");p.hidden=!TREG||W.q!==4;p.textContent=TREG?TREG_TXT:""}
 
-/* ---------- live chips: what we understood, what we'll assume ---------- */
-function quickRead(t){const L=t.toLowerCase(),g=[];const o=t.trim()?localRead(t):{};
-  g.push(t.trim().split(/\s+/).length>=8?{k:"got",t:"What it does",v:"understood"}:{k:"need",t:"What it does",v:"a sentence or two, please"});
-  if(num(o.price,0)>0)g.push({k:"got",t:"Price",v:(o.cur||"₹")+Math.round(o.price).toLocaleString("en-IN")+(o.bill==="year"?" a year":o.bill==="one-time"?" one time":" a month")});
-  else g.push({k:"need",t:"Price",v:"none yet, I'll test a typical one"});
-  const fors=[...t.matchAll(/\b(?:for|aimed at|made for)\s+(?![\d₹$])([^.,;]{6,80})/gi)].map(x=>x[1].trim());
-  const who=fors.find(x=>/\b(people|owners?|parents|students|workers|couples|teams|founders|businesses|shops|clinics|salons|hospitals|families|women|men|professionals|doctors|freelancers|creators|kids|children|seniors|startups|restaurants|gyms)\b/i.test(x));
-  g.push(who?{k:"got",t:"Who",v:who}:{k:"need",t:"Who",v:"not clear, I'll guess from the description"});
-  const city=t.match(/\b(mumbai|pune|bengaluru|bangalore|delhi|hyderabad|chennai|kolkata|ahmedabad|thane|gurgaon|gurugram|noida|navi mumbai)\b/gi);
-  const towns=TOWNS_RE.test(t);
-  g.push(city?{k:"got",t:"Where",v:[...new Set(city.map(c=>c[0].toUpperCase()+c.slice(1).toLowerCase()))].join(", ")}:towns?{k:"got",t:"Where",v:"includes towns, as you said"}:{k:"ass",t:"Where",v:"major metro cities"});
-  const proof=/\b(no customers|no clients|no reviews|not launched|pre-launch|none yet)\b/i.test(t)?"no customers yet":/\b\d+\s+(customers|clients|users|reviews|subscribers|shops|salons|clinics)\b/i.test(t)?"has customers":null;
-  g.push(proof?{k:"got",t:"Proof",v:proof}:{k:"ass",t:"Proof",v:"no customers yet"});
-  g.push({k:"ass",t:"Your goal",v:"set from what's normal for this kind of product"});
-  return g}
-function drawChips(){const t=q("#v2-text").value;const g=quickRead(t);
-  q("#v2-chips").replaceChildren(...g.map(c=>E("span",{class:"v2-chip "+c.k},E("i",{text:c.k==="got"?"✓":c.k==="ass"?"~":"?"}),E("span",null,E("b",{text:c.t+": "}),c.v))));
-  const need=g.filter(c=>c.k==="need");const ok=t.trim().split(/\s+/).length>=8;
-  q("#v2-run").disabled=!ok;
-  q("#v2-hint").textContent=!ok?"Write at least a sentence about what it does.":need.length?`${need.length} thing${need.length>1?"s":""} marked ? would help. You can still run: I'll guess and show my guesses with the answer.`:"Looks complete. Anything I assume will be listed with the answer.";
-  V2.quick=g}
-q("#v2-text").addEventListener("input",()=>{drawChips();try{localStorage.setItem("mr2-draft",q("#v2-text").value)}catch(e){}});
-try{const d=localStorage.getItem("mr2-draft");if(d)q("#v2-text").value=d}catch(e){}
-drawChips();
+/* ---------- one question at a time ---------- */
+const EXAMPLE="TiffinTrack brings home-cooked lunch to your office every weekday. You pick a cook near you and can skip any day on WhatsApp. ₹2,999 a month for 22 lunches. For people working in offices in Mumbai and Pune.";
+const W={q:1,read:"",price:null,bill:"month",cur:"₹",who:"",noPrice:false,noWho:false};
+const billWord={month:"every month","one-time":"once",year:"every year"};
+const money=(p,c,b)=>`${c}${Math.round(p*100)/100>=1000?Math.round(p).toLocaleString("en-IN"):p} ${billWord[b]||""}`.trim();
+function draft(){try{localStorage.setItem(DRAFT,JSON.stringify({text:q("#v2-text").value,price:q("#v2-price").value,who:q("#v2-who").value,w:W}))}catch(e){}}
+(function(){let d=null;try{const t=localStorage.getItem(DRAFT);d=t&&t[0]==="{"?JSON.parse(t):t?{text:t}:null}catch(e){}if(!d)return;q("#v2-text").value=d.text||"";if(d.w){Object.assign(W,d.w,{q:1});q("#v2-price").value=d.price||"";q("#v2-who").value=d.who||""}})();
+/* what the text already says, so nothing is asked twice */
+function fromText(){const t=q("#v2-text").value.trim();if(t===W.read)return;const first=!W.read;W.read=t;const o=localRead(t);
+  if(o.price>0){q("#v2-price").value=o.price.toLocaleString("en-IN");W.cur=o.cur||"₹";W.bill=o.bill||"month";W.noPrice=false}else if(!first)q("#v2-price").value="";
+  const f=[...t.matchAll(/\b(?:for|aimed at|made for)\s+(?![\d₹$])([^.,;]{6,90})/gi)].map(x=>x[1].trim());
+  const who=f.find(x=>/\b(people|owners?|parents?|students?|workers?|couples|teams|founders|business(es)?|shops?|clinics?|salons?|hospitals?|famil(y|ies)|women|men|professionals|doctors|freelancers|creators|kids|children|seniors|startups|restaurants?|gyms?)\b/i.test(x))||"";
+  if(who||!first)q("#v2-who").value=who;if(who)W.noWho=false;W.fp=o.price>0;W.fw=!!who}
+function readPrice(){const m=q("#v2-price").value.replace(/,/g,"").match(/(\d+(?:\.\d+)?)\s*(k|lakh)?/i);return m?+m[1]*(m[2]?/k/i.test(m[2])?1e3:1e5:1):0}
+function go(n){W.q=n;document.querySelectorAll("#v2-form [data-q]").forEach(d=>d.hidden=+d.dataset.q!==n);
+  q("#v2-dots").replaceChildren(...[1,2,3,4].map(i=>E("i",{class:i<=n?"on":null})));q("#v2-dots").setAttribute("aria-label",`Step ${n} of 4`);
+  q("#v2-prev").hidden=n===1;q("#v2-doors").hidden=n!==1;q("#v2-resume").hidden=n!==1||!q("#v2-resume").children.length;say(q("#v2-msg"),"");
+  const s=q("#v2-skip");s.hidden=n!==2&&n!==3;s.textContent=n===2?"I don't know yet":"Guess for me";q("#v2-next").textContent=n===4?"Ask the crowd":"Next";
+  if(n===2){q("#v2-cur").textContent=W.cur;q("#v2-pricehelp").textContent=W.fp?"I found this in what you wrote. Fix it if it's wrong.":"A rough number is fine. You can change it later.";bills()}
+  if(n===3)q("#v2-whohelp").textContent=W.fw?"I found this in what you wrote. Fix it if it's wrong.":"For example: parents of small children in Pune.";
+  if(n===4)summary();stuck();priv();draft();window.scrollTo({top:0});const f=q(["","#v2-text","#v2-price","#v2-who","#v2-next"][n]);if(f&&!q("#v2-input").hidden)f.focus({preventScroll:true})}
+function bills(){document.querySelectorAll("#v2-bill button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===W.bill)))}
+document.querySelectorAll("#v2-bill button").forEach(b=>b.onclick=()=>{W.bill=b.dataset.b;bills();draft()});
+function summary(){const row=(k,v,n)=>E("div",null,E("span",{text:k}),E("p",{text:v}),link("Change",()=>go(n)));
+  q("#v2-sum").replaceChildren(row("What you sell",q("#v2-text").value.trim(),1),row("Price",W.noPrice?"Not sure yet. I'll pick a usual price and tell you.":money(readPrice(),W.cur,W.bill),2),row("Who buys it",W.noWho?"I'll guess and tell you.":q("#v2-who").value.trim(),3));
+  const pro=isPro();q("#v2-plan").replaceChildren(pro?"Full check: about 6 minutes, and about ₹60 of AI. ":"Quick check: about 3 minutes, but less sure. ",link(pro?"Do a quick check":"Do the full check",()=>{setPlan(pro?"lite":"pro");summary()}))}
+["#v2-text","#v2-price","#v2-who"].forEach(s=>q(s).addEventListener("input",()=>{say(q("#v2-msg"),"");if(s==="#v2-price")W.noPrice=false;if(s==="#v2-who")W.noWho=false;stuck();draft()}));
+const stuck=()=>{q("#v2-fill").parentElement.hidden=!!q("#v2-text").value.trim()}; // never overwrite someone's own words
+q("#v2-fill").onclick=()=>{q("#v2-text").value=EXAMPLE;say(q("#v2-msg"),"");stuck();draft();q("#v2-text").focus()};
+q("#v2-prev").onclick=()=>go(W.q-1);
+q("#v2-skip").onclick=()=>{if(W.q===2){W.noPrice=true;q("#v2-price").value=""}else{W.noWho=true;q("#v2-who").value=""}go(W.q+1)};
+q("#v2-form").onsubmit=e=>{e.preventDefault();const m=t=>{say(q("#v2-msg"),t)};
+  if(W.q===1){if(q("#v2-text").value.trim().split(/\s+/).filter(Boolean).length<5){m("Tell me a little more. What is it, and what does it do for people?");q("#v2-text").focus();return}fromText();return go(2)}
+  if(W.q===2){if(!(readPrice()>0)){m("Type the price as a number, like 499. If you're not sure, press “I don't know yet”.");q("#v2-price").focus();return}W.noPrice=false;return go(3)}
+  if(W.q===3){if(q("#v2-who").value.trim().length<3){m("Say who would buy it, like “parents in Pune”. If you're not sure, press “Guess for me”.");q("#v2-who").focus();return}W.noWho=false;return go(4)}
+  const run=()=>newRun(q("#v2-text").value.trim(),{price:W.noPrice?0:readPrice(),bill:W.bill,cur:W.cur,aud:W.noWho?"":q("#v2-who").value.trim()});if(!needCode(run))run()};
+function start(){V2.example=false;resumeBox();show("v2-input");go(1)}
 
-/* ---------- tester code on the website ---------- */
-function codeCheck(){const box=q("#v2-code");box.hidden=!(ON_WEB&&!sampleFn);const p=q("#v2-priv");if(p){p.hidden=!TREG;p.textContent=TREG?TREG_TXT:""}}
-q("#v2-unlock").onclick=()=>{const c=q("#v2-codein").value.trim();if(!c)return;try{localStorage.setItem("marketroom-code",c)}catch(e){}sampleFn=webSample(c);sampleFn.status?.then?.(codeCheck);codeCheck();drawChips();log("tester code saved","ok")};
-setTimeout(codeCheck,400);setTimeout(codeCheck,1500);setTimeout(codeCheck,5000);
-
-/* ---------- screens ---------- */
-function show(id){["v2-input","v2-load","v2-res","v2-err"].forEach(x=>q("#"+x).hidden=x!==id);window.scrollTo({top:0})}
-
-/* ---------- the run ---------- */
-q("#v2-run").onclick=()=>{const g=V2.quick||[];const missing=g.filter(c=>c.k==="need"&&(c.t==="Who"||c.t==="Price"));const ask=q("#v2-ask");
-  if(missing.length&&ask.hidden){ask.hidden=false;q("#v2-run").textContent="Run anyway";q("#v2-who").closest("label").hidden=!missing.some(c=>c.t==="Who");q("#v2-price").closest("label").hidden=!missing.some(c=>c.t==="Price");q(missing[0].t==="Who"?"#v2-who":"#v2-price").focus();return}
-  let t=q("#v2-text").value.trim();const w=q("#v2-who").value.trim(),p=q("#v2-price").value.trim();
-  if(w)t+=` It's for ${w}.`;if(p)t+=` Price: ${/[₹$€£]|rs/i.test(p)?p:"₹"+p}.`;
-  if(!sampleFn){codeCheck();q("#v2-hint").textContent=ON_WEB?"Enter the tester code above to run live.":"Open this page in Claude to run it live.";return}
-  newRun(t)};
-
-const STEPS=[["read","Reading your idea","Understanding what it does and who it's for"],["gaps","Filling the gaps","Making careful guesses for what you didn't say"],["cast","Casting the people","Building realistic buyers in the right cities"],["ask","Asking what they think","First impressions, one round at a time"],["talk","People talking to each other","Opinions spread, doubts get answered or not"],["check","Checking with a second AI model","Building the market again a different way (Pro)"],["count","Counting who would pay","At your price and at others"],["write","Writing your answer","Plain words, best fixes first"]];
-const RE_STEPS={engine:[["count","Re-scoring the same people","Only numbers changed, so no new AI calls"]],reask:[["ask","Asking the same people again","Comparing your new pitch with the old one"],["talk","People talking to each other","Opinions spread through the crowd"],["count","Counting who would pay",""],["write","Rewriting your answer",""]],full:STEPS};
-function steps(list){q("#v2-steps").replaceChildren(...list.map(([k,a,b])=>E("li",{"data-k":k},E("i"),E("div",null,a,b?E("small",{text:b}):""))));q("#v2-ticker").replaceChildren()}
-function step(k,cap){const li=[...q("#v2-steps").children];let on=li.findIndex(x=>x.dataset.k===k);li.forEach((x,i)=>{if(x.classList.contains("skip"))return;x.className=i<on?"done":i===on?"on":"";x.querySelector("i").textContent=i<on?"✓":""});q("#v2-cap").textContent=(cap||(STEPS.find(s=>s[0]===k)||[,k])[1]);SW.phase=Math.max(0,["read","gaps","cast","ask","talk","check","count","write"].indexOf(k))}
-function skip(k){const x=q(`#v2-steps [data-k="${k}"]`);if(x){x.className="skip";x.querySelector("i").textContent="–"}}
-function doneAll(){[...q("#v2-steps").children].forEach(x=>{if(x.classList.contains("skip"))return;x.className="done";x.querySelector("i").textContent="✓"})}
-function tick(html){const t=q("#v2-ticker");t.prepend(E("div",{class:"v2-tick"},...html));while(t.children.length>2)t.lastChild.remove()}
+/* ---------- waiting ---------- */
+const ST={read:[2,"Reading your idea"],gaps:[6,"Filling in what's missing"],cast:[10,"Making up your crowd"],ask:[38,"Asking what they think"],talk:[44,"They're talking it over"],check:[62,"Checking with more crowds"],count:[90,"Counting who would buy"],write:[93,"Writing your answer"]};
+const ORDER=Object.keys(ST),P={p:0,cap:0,t0:0,mins:6,timer:null};
+function bar(p){P.p=Math.max(P.p,p);q("#v2-bar i").style.width=P.p.toFixed(1)+"%";q("#v2-bar").setAttribute("aria-valuenow",Math.round(P.p))}
+function step(k,p){const i=ORDER.indexOf(k);SW.phase=i;const t=q("#v2-loadtitle");if(t.textContent!==ST[k][1])t.textContent=ST[k][1];P.cap=i<ORDER.length-1?ST[ORDER[i+1]][0]-1:98;bar(p||ST[k][0])}
+function waiting(mins){show("v2-load");P.p=0;P.t0=Date.now();P.mins=mins;bar(1);clearInterval(P.timer);const f=()=>{const m=Math.floor((Date.now()-P.t0)/6e4);
+    q("#v2-eta").textContent=(m>=mins+2?"This is taking longer than usual, but it's still working.":`About ${mins} minutes in total${m?`, ${m} gone`:""}.`)+" You can use other tabs. Just don't close this one.";if(P.p<P.cap)bar(P.p+(P.cap-P.p)*.03)};f();P.timer=setInterval(f,2500);q("#v2-ticker").replaceChildren();swarmStart()}
+function tick(...html){q("#v2-ticker").replaceChildren(E("div",{class:"v2-tick"},...html))}
 
 /* swarm animation, driven by the real run:
    before casting a few scouts wander; once cast, every simulated person flies in (build-up),
@@ -3183,20 +3215,25 @@ function swarmStart(){SW.cv=q("#v2-cv");SW.ctx=SW.cv.getContext("2d");SW.cols=sw
     const cnt=q("#v2-count");if(cnt)cnt.textContent=SW.nodes.length?`${SW.nodes.length} people · ${SW.linkN} links · ${S.feed.length} messages`:"";
     if(!reduce)SW.raf=requestAnimationFrame(frame)})()}
 
-/* live feed while the engine runs: new posts become quotes in the ticker */
-function pollStart(){let seen=0,castShown=false;clearInterval(V2.poll);V2.poll=setInterval(()=>{
-  if(!castShown&&S.personas.length&&S.agents.length){castShown=true;S.personas.slice(0,5).forEach((p,i)=>setTimeout(()=>tick([E("b",{text:p.name}),", "+p.role]),i*280))}
-  const st=(q("#status")?.textContent||"");const m=st.match(/Round (\d+)\/(\d+)/);if(m){step(+m[1]>=2?"talk":"ask",`Round ${m[1]} of ${m[2]}`)}
-  if(/Recasting/.test(st))step("check",st.replace(/…$/,""));
-  if(S.feed.length>seen){const p=S.feed[S.feed.length-1];seen=S.feed.length;const who=S.personas[p.pi];if(who&&p.text)tick([E("b",{text:who.name.split(" ")[0]+": "}),"“"+p.text.slice(0,150)+(p.text.length>150?"…":"")+"”"],true)}},650)}
-function pollStop(){clearInterval(V2.poll)}
-
-async function guarded(fn){V2.busy=true;V2.stop=false;V2.fail=null;STOPPED=false;try{await fn();return true}
-  catch(e){if(e?.code==="cancelled"||e?.name==="AbortError"){V2.fail="stop";showErr(V2.runKind==="full"&&V2.at>0?"Stopped. The finished steps are saved.":"Stopped. Your text is still there.",false);return false}
-    V2.fail="error";log("v2 error: "+errCopy(e),"err");showErr(errCopy(e)+(V2.runKind==="full"&&V2.at>0?" The finished steps are saved, so you can carry on from there.":""),true);return false}
-  finally{pollStop();ctl=null;S.plansBusy=false;try{setLoading(null)}catch(e){}setBusy(false);V2.busy=false}}
+/* live feed while the engine runs */
+function pollStart(){let seen=0,cast=false;clearInterval(V2.poll);V2.poll=setInterval(()=>{
+  if(!cast&&S.personas.length&&S.agents.length){cast=true;S.personas.slice(0,5).forEach((p,i)=>setTimeout(()=>{if(!S.feed.length)tick(E("b",{text:p.name}),", "+p.role)},i*1500))}
+  const st=(q("#status")?.textContent||"");const m=st.match(/Round (\d+)\/(\d+)/);if(m)step(+m[1]>=2?"talk":"ask",ST.ask[0]+(+m[1]-1)/+m[2]*22);
+  if(/Recasting/.test(st)){const r=st.match(/(\d+)\D+(\d+)/);step("check",r?ST.check[0]+Math.min(1,+r[1]/+r[2])*24:0)}
+  if(S.feed.length>seen){const p=S.feed[S.feed.length-1];seen=S.feed.length;const who=S.personas[p.pi];if(who&&p.text)tick(E("b",{text:who.name.split(" ")[0]+": "}),"“"+p.text.slice(0,150)+(p.text.length>150?"…":"")+"”")}},650)}
+function pollStop(){clearInterval(V2.poll);clearInterval(P.timer)}
+async function guarded(fn){V2.busy=true;V2.stop=false;V2.fail=null;STOPPED=false;awake(true);try{await fn();return true}
+  catch(e){const saved=V2.runKind==="full"&&V2.at>0;if(e?.code==="cancelled"||e?.name==="AbortError"){V2.fail="stop";showErr(saved?"The part that was finished is saved.":"Nothing is lost. Your answers are still here.","Stopped");return false}
+    V2.fail="error";log("v2 error: "+errCopy(e),"err");
+    if(e?.code==="bad_code"){forget();askCode(saved?()=>runStages(V2.at):()=>newRun(V2.text,V2.ov),"Your saved code doesn't work any more. Type the new one.");return false}
+    showErr(errCopy(e)+(saved?" The part that was finished is saved.":""));return false}
+  finally{pollStop();awake(false);ctl=null;S.plansBusy=false;try{setLoading(null)}catch(e){}setBusy(false);V2.busy=false}}
 q("#v2-stop").onclick=()=>{V2.stop=true;stopAll()};
-function showErr(msg,retry){q("#v2-err").replaceChildren(E("div",{class:"v2-errbox"},E("h2",{class:"v2-h2",text:"The run didn't finish"}),E("p",{text:msg}),E("div",{class:"v2-go"},V2.runKind==="full"&&V2.at>0&&V2.at<STAGES.length?E("button",{class:"v2-btn primary",type:"button",onclick:()=>runStages(V2.at)},"Carry on from there"):retry?E("button",{class:"v2-btn primary",type:"button",onclick:()=>{show("v2-input")}},"Back to my text"):"",E("button",{class:"v2-btn",type:"button",onclick:()=>show(S.report?"v2-res":"v2-input")},S.report?"Back to the last answer":"Edit my text"))));show("v2-err")}
+function showErr(msg,title){const B=[];
+  if(V2.runKind==="full"&&V2.at>0&&V2.at<STAGES.length)B.push(btn("Carry on",()=>runStages(V2.at),true));
+  else if(V2.runKind==="full"&&V2.text&&sampleFn)B.push(btn("Try again",()=>newRun(V2.text,V2.ov),true));
+  if(S.report&&S.agents.length&&V2.runKind!=="full")B.push(btn("Back to my answer",()=>{renderAnswer();show("v2-res")},true));B.push(btn("Change my idea",start));
+  q("#v2-err").replaceChildren(E("h1",{text:title||"It didn't finish"}),E("p",{text:msg}),E("div",{class:"v2-go"},...B));show("v2-err")}
 
 /* fill the gaps: ask Claude once for anything the reader couldn't find */
 async function fillGaps(v,text){const A=[];const miss=[];
@@ -3206,7 +3243,7 @@ Text: <<<${text.slice(0,3000)}>>>
 Missing: ${miss.join(", ")}.
 "price" is a typical asking price as a plain number in the text's currency; "bill" is "month", "year" or "one-time". "aud" is who most likely buys it, one specific phrase. "buyer" is "business" or "household". "reach" is "outbound" (the seller contacts buyers), "inbound" (buyers find it) or "both". "why" is one short reason for the price.
 Reply with only JSON: {"price":0,"bill":"","aud":"","buyer":"","reach":"","why":""}`,"quick");
-      if(miss.includes("price")&&num(d?.price,0)>0){v.price=Math.round(num(d.price,0));v.bill=["month","year","one-time"].includes(d.bill)?d.bill:v.bill||"month";A.push(["Price",`You didn't give one, so I tested ${fmtCur(v)} (${str(d.why)||"a typical price for this kind of product"}). The answer shows the best price too`])}
+      if(miss.includes("price")&&num(d?.price,0)>0){v.price=Math.round(num(d.price,0));v.bill=["month","year","one-time"].includes(d.bill)?d.bill:v.bill||"month";A.push(["Price",`You didn't give one, so I tested ${fmtCur(v)} (${str(d.why)||"a typical price for this kind of product"}). See "Best price" too`])}
       if(miss.includes("aud")&&str(d?.aud)){v.aud=str(d.aud);A.push(["Who it's for",`Guessed: ${v.aud}`])}
       if(miss.includes("buyer")&&["business","household"].includes(d?.buyer)){v.buyer=d.buyer;A.push(["Who pays",d.buyer==="business"?"A business pays":"A person or family pays"])}
       if(miss.includes("reach")&&["outbound","inbound","both"].includes(d?.reach)){v.reach=d.reach;A.push(["How they meet it",{outbound:"You contact them (calls, visits, messages)",inbound:"They find it (ads, search, social)",both:"Both: you reach out and they find it"}[d.reach]])}}
@@ -3219,9 +3256,19 @@ Reply with only JSON: {"price":0,"bill":"","aud":"","buyer":"","reach":"","why":
   A.push(["Kind of purchase",PROFILES[v.profile]?.label||v.profile]);
   if(v.reach!=="outbound")A.push(["Where they see it",CHANNELS[v.channel]?.label||v.channel]);
   const T=BAR_TYP[v.profile]||BAR_TYP.considered;v.bar=T[1];v.decision="Launch at this price";
-  A.push(["Your goal",`${T[1]} in every 100 people who see it buy. That's the top of what's normal for this kind of product, so reaching it means it's doing well`]);
+  A.push(["Your goal",`${T[1]*10} buyers in every 1,000 people. That's the top of what's usual for this kind of product`]);
   return A}
 const fmtCur=v=>(v.cur||"₹")+Math.round(num(v.price,0)).toLocaleString("en-IN")+(v.bill==="year"?" a year":v.bill==="one-time"?" one time":" a month");
+/* text + the answers given on the way in -> a full case for the engine */
+async function readCase(text,ov,onGaps){let o=localRead(text);
+  try{const lv=await liveRead(text,"launch");const keep=Object.fromEntries(Object.entries(lv||{}).filter(([k,v])=>!k.startsWith("_")&&v!==""&&v!=null&&!((k==="price"||k==="yearly")&&!(v>0))));if(lv?._priceRead){delete o.setup;delete o.yearly;delete o.bill}o={...o,...keep};if(lv?._priceRead){o.setup=lv.setup||0;o.yearly=lv.yearly||0}}
+  catch(e){if(e?.code==="cancelled"||e?.code==="bad_code"||e?.code==="cap"||e?.code==="live_off")throw e;log("couldn't read with Claude, used the quick reader: "+errCopy(e))}
+  if(V2.stop||BENCH.stop)throw{code:"cancelled"};
+  onGaps?.();const v={cur:"₹",bill:"month",...o};
+  if(ov){if(ov.price!=null){if(ov.price>0&&(ov.price!==v.price||ov.bill!==v.bill)){v.yearly=0}v.price=ov.price;if(ov.price>0){v.bill=ov.bill||v.bill;v.cur=ov.cur||v.cur}}if(ov.aud!=null)v.aud=ov.aud;if(ov.proof)v.proof=ov.proof;if(ov.name)v.name=ov.name}
+  if(!v.pitch)v.pitch=text.slice(0,700);if(!v.name)v.name="Your product"; // guessing from a capital letter called a story app "Little"
+  const assumed=await fillGaps(v,text);if(ov?.bar)v.bar=ov.bar;IK.job="launch";IK.v=v;
+  return{v,assumed,brief:{...caseToBrief(),bar:v.bar,decision:v.decision,region:v.region||"unspecified",rounds:4,pop:240,blind:false}}}
 
 const STAGES=[
   async()=>{step("cast");await genPopulation()},
@@ -3229,139 +3276,220 @@ const STAGES=[
   async()=>{if(!isPro())return;step("check");await runRecasts(6);const done=S.casts?.list?.length||0;if(done<3)throw{code:"x",message:"Too few versions of the crowd came back to compare."}},
   async()=>{if(!isPro())return;await runJudge();try{await runCritic()}catch(e){if(e?.code==="cancelled")throw e;log("cast check skipped: "+errCopy(e))}},
   async()=>{step("count");robust();await new Promise(r=>setTimeout(r,300));step("write");await genReport()}];
-const LAST=STAGES.length-1;
+const LAST=STAGES.length-1,mins=()=>isPro()?6:3;
 /* runs the steps from i on; every finished step is saved, so a failure or a closed tab never costs the earlier ones */
-async function runStages(i){if(!sampleFn){codeCheck();show("v2-input");q("#v2-hint").textContent="Enter the tester code to carry on.";return}
-  V2.runKind="full";V2.noReport=false;show("v2-load");q("#v2-loadtitle").textContent=i?"Carrying on":"Building your market";q("#v2-eta").textContent=isPro()?"About 5 to 7 minutes from the start. Finished steps are saved as we go.":"About 3 minutes.";
-  steps(STEPS);if(!isPro())skip("check");swReset();swarmStart();pollStart();
+async function runStages(i){if(needCode(()=>runStages(i)))return;
+  V2.runKind="full";V2.noReport=false;V2.example=false;swReset();waiting(mins());step(["cast","ask","check","check","count"][i]);pollStart();
   const ok=await guarded(()=>stagesFrom(i));finish(ok)}
-async function stagesFrom(i){for(;i<STAGES.length;i++){V2.at=i;await STAGES[i]();V2.at=i+1;save();if(V2.stop)throw{code:"cancelled"}}doneAll()}
+async function stagesFrom(i){for(;i<STAGES.length;i++){V2.at=i;await STAGES[i]();V2.at=i+1;save();if(V2.stop)throw{code:"cancelled"}}bar(100)}
 function finish(ok){if(ok){V2.stale=false;save();renderAnswer();show("v2-res")}
   else if(V2.fail==="error"&&V2.at===LAST){V2.noReport=true;save();renderAnswer();show("v2-res")}} // only the write-up failed: the numbers are ready
-
-async function newRun(text){V2.text=text;V2.runKind="full";V2.at=0;V2.noReport=false;S.askLog=[];V2.asked=0;S.report=null;
+async function newRun(text,ov){V2.text=text;V2.ov=ov||null;V2.runKind="full";V2.at=0;V2.noReport=false;V2.example=false;V2.prev=null;V2.open="";Object.assign(S,{askLog:[],report:null,agents:[],personas:[],edges:[],adj:[],feed:[]}); // no old crowd on screen
   if(Object.keys(AX).length){AX={};resolveA();log("assumption edits from an earlier run aren't used here")}
-  show("v2-load");q("#v2-loadtitle").textContent="Building your market";q("#v2-eta").textContent=isPro()?"About 5 to 7 minutes. Finished steps are saved as we go.":"About 3 minutes.";
-  steps(STEPS);if(!isPro())skip("check");swReset();swarmStart();
-  const ok=await guarded(async()=>{
-    step("read");let o=localRead(text);
-    try{const lv=await liveRead(text,"launch");const keep=Object.fromEntries(Object.entries(lv||{}).filter(([k,v])=>!k.startsWith("_")&&v!==""&&v!=null&&!((k==="price"||k==="yearly")&&!(v>0))));if(lv?._priceRead){delete o.setup;delete o.yearly;delete o.bill}o={...o,...keep};if(lv?._priceRead){o.setup=lv.setup||0;o.yearly=lv.yearly||0}}
-    catch(e){if(e?.code==="cancelled")throw e;log("couldn't read with Claude, used the quick reader: "+errCopy(e))}
-    if(V2.stop)throw{code:"cancelled"};
-    step("gaps");const v={cur:"₹",bill:"month",...o};if(!v.pitch)v.pitch=text.slice(0,700);if(!v.name)v.name=(text.match(/^\s*([A-Z][\w'-]{2,30})/)||[])[1]||"Your product";
-    V2.assumed=await fillGaps(v,text);tick([E("b",{text:"Assumed: "}),V2.assumed.slice(0,3).map(a=>a[0].toLowerCase()).join(", ")+(V2.assumed.length>3?" and more":"")]);
-    IK.job="launch";IK.v=v;const B={...caseToBrief(),bar:v.bar,decision:v.decision,region:v.region||"unspecified",rounds:4,pop:240,blind:false};
-    fillForm(B);const rc=q("#f-recast");if(rc){rc.checked=isPro()}
-    pollStart();await stagesFrom(0)});
+  swReset();waiting(mins());
+  const ok=await guarded(async()=>{step("read");const c=await readCase(text,ov,()=>step("gaps"));V2.assumed=c.assumed;
+    fillForm(c.brief);const rc=q("#f-recast");if(rc)rc.checked=isPro();pollStart();await stagesFrom(0)});
   finish(ok)}
 
 /* ---------- smart reruns ---------- */
+const per=()=>likelyActual(stats(S.agents.filter(isTarget).map(a=>a.state)));
 function changeKind(c){const B=S.brief;const d=[];
   if(c.price!==B.price)d.push("price");if(c.proof!==B.proof)d.push("proof");if(c.bar!==(S.lock?.bar||B.bar))d.push("goal");
   if(c.pitch.trim()!==String(B.pitch||"").trim())d.push("pitch");if(c.aud.trim()!==String(B.aud||"").trim())d.push("who");
   if(!d.length)return{kind:"none",d};if(d.includes("who"))return{kind:"full",d};if(d.includes("pitch"))return{kind:"reask",d};return{kind:"engine",d}}
-async function rerun(c){const k=changeKind(c);if(k.kind==="none")return;
+async function rerun(c){const k=changeKind(c);if(k.kind==="none")return;V2.open="";const was=per().v*1000;
   if(k.kind==="engine"){S.brief={...S.brief,price:c.price,proof:c.proof,bar:c.bar};fillForm(S.brief);S.lock={...(S.lock||{}),bar:c.bar,at:S.lock?.at||Date.now()};S.runPrice=S.probe=c.price;replayNumbers();if(S.casts)S.casts.key="";try{WI.key=""}catch(e){}
-    V2.runKind="engine";V2.stale=!!S.report;save();renderAnswer();window.scrollTo({top:0});return}
-  if(!isPro())return;
+    V2.prev=was;V2.runKind="engine";V2.stale=!!S.report;save();renderAnswer();window.scrollTo({top:0});return}
+  if(needCode(()=>rerun(c)))return;
   const B={...S.brief,price:c.price,proof:c.proof,bar:c.bar,pitch:c.pitch.trim(),aud:c.aud.trim()};
-  if(k.kind==="reask"){V2.runKind="reask";show("v2-load");q("#v2-loadtitle").textContent="Asking the same people again";q("#v2-eta").textContent="About 1 to 2 minutes. Same people, new pitch.";steps(RE_STEPS.reask);SW.phase=3;SW.nodes=[];SW.links=[];SW.linkN=0;SW.seen=0;SW.splitAt=0;swarmStart();
-    V2.at=LAST;const before=S.pitchShift;const ok=await guarded(async()=>{fillForm(B);S.lock={...(S.lock||{}),bar:c.bar};step("ask");pollStart();await runRounds();if(S.pitchShift?.failed){S.pitchShift=before;fillForm({...B,pitch:S.judgedPitch||B.pitch});S.brief.pitch=S.judgedPitch||B.pitch;throw{code:"x",message:"The new pitch couldn't be judged just now, so nothing was changed. Try again in a minute."}}if(V2.stop)throw{code:"cancelled"};if(S.casts)S.casts.key="";step("count");robust();step("write");V2.at=LAST;try{await genReport();V2.noReport=false}catch(e){if(e?.code==="cancelled")throw e;V2.noReport=true;log("write-up failed: "+errCopy(e),"err")}doneAll()});
-    if(ok){V2.stale=V2.noReport;V2.at=STAGES.length;save();renderAnswer();show("v2-res")}return}
-  V2.runKind="full";const t=`${B.name}: ${B.pitch} Price: ${fmtCur(B)}. It's for ${B.aud}. Market: ${B.region}.`;newRun(t)}
+  if(k.kind==="reask"){V2.runKind="reask";SW.nodes=[];SW.links=[];SW.linkN=0;SW.seen=0;SW.splitAt=0;waiting(2);
+    V2.at=LAST;const before=S.pitchShift;const ok=await guarded(async()=>{fillForm(B);S.lock={...(S.lock||{}),bar:c.bar};step("ask");pollStart();await runRounds();if(S.pitchShift?.failed){S.pitchShift=before;fillForm({...B,pitch:S.judgedPitch||B.pitch});S.brief.pitch=S.judgedPitch||B.pitch;throw{code:"x",message:"I couldn't check the new words just now, so nothing was changed. Try again in a minute."}}if(V2.stop)throw{code:"cancelled"};if(S.casts)S.casts.key="";step("count");robust();step("write");V2.at=LAST;try{await genReport();V2.noReport=false}catch(e){if(e?.code==="cancelled")throw e;V2.noReport=true;log("write-up failed: "+errCopy(e),"err")}bar(100)});
+    if(ok){V2.prev=was;V2.stale=V2.noReport;V2.at=STAGES.length;save();renderAnswer();show("v2-res")}return}
+  const ov={price:c.price,bill:B.bill,cur:B.cur,aud:c.aud.trim(),proof:c.proof,bar:c.bar,name:B.name};await newRun(`${B.name}: ${B.pitch} Price: ${fmtCur(B)}. It's for ${B.aud}. Market: ${B.region}.`,ov)}
 
 /* ---------- the answer ---------- */
-function plainReason(t){return t.replace(/\s*\(R\d+\)/g,"")}
+const plainReason=t=>t.replace(/\s*\(R\d+\)/g,"");
+const FIND={feed:"Show it in social media ads",search:"Let people find it on Google",groups:"Share it in WhatsApp groups and communities",referral:"Get buyers to tell their friends about it"}; // no shop-shelf tip: it makes no sense for services and apps
+/* the one price tip: the best-earning price, only when it is clearly different and really earns more */
+function priceFix(){try{const pb=priceBand();if(!pb)return null;const d=wiDefaults(),b=WI.base1||wiEval(d,[11]),to=wiNice(pb.mid),x=to/d.price;if(x>.9&&x<1.1)return null;const r=wiEval({...d,price:to},[11]),m=to*r.med/(d.price*b.med),gain=(r.med-b.med)*1000;if(m<1.03||x<1&&gain<.5)return null;
+    return{gain,t:`${x<1?"Lower":"Raise"} the price to ${fmtP(to)}`,line:gain>=.5?`About ${inK(gain)} more buyer${Math.round(gain)===1?"":"s"} in 1,000, and more money overall`:gain<=-.5?`About ${inK(-gain)} fewer in 1,000 buy, but you make more money overall`:"About the same number buy, and you make more money"}}catch(e){log("price tip: "+(e?.message||e));return null}}
+/* tested fixes in plain words */
+function fixes(){let L=[];try{const all=wiSingles(),b=WI.base1,d=wiDefaults();
+    L=all.map(x=>{const sc=x.sc,gain=(x.r.med-b.med)*1000,dd=wiDiff(sc);if(gain<.5||dd.length!==1)return null;const o={gain,kind:dd[0][0].split(" ")[0],t:dd[0][0]};
+      if(sc.price!==d.price)return null; // price has one answer only: priceFix
+      else if(sc.setup!==d.setup)o.t="Drop the setup fee";
+      else if(sc.proof!==d.proof){o.kind="proof";o.t=sc.proof==="strong"?"Get lots of good reviews and show them":"Get your first few happy customers and show what they say"}
+      else if(sc.channel!==d.channel){if(!FIND[sc.channel])return null;o.kind="channel";o.t=FIND[sc.channel]}
+      else o.t=o.t.replace(/^Offer: /,"");return o}).filter(Boolean).sort((a,b)=>b.gain-a.gain);
+    const seen=new Set();L=L.filter(x=>x.kind==="Offer:"||!seen.has(x.kind)&&seen.add(x.kind))}catch(e){log("fixes: "+(e?.message||e))}
+  return L}
 function renderAnswer(){
-  if(!S.agents.length){show("v2-input");return}
-  const R=robust(),V=verdictCalc(),T=BAR_TYP[profKey()]||BAR_TYP.considered,bar=S.lock?.bar||S.brief.bar||T[1];
-  const st=stats(S.agents.filter(isTarget).map(a=>a.state)),la=likelyActual(st);const per=la.v*100,lo=la.lo*100,hi=la.hi*100;
-  const p=V?V.p:null;const word=p==null?"Done":p>=.75?"Likely yes":p>=.5?"Probably":p>=.25?"Close":"Not yet";const col=p==null?"var(--accent)":p>=.5?"var(--buy)":p>=.25?"var(--consider)":"var(--reject)";
-  const lit=Math.max(0,Math.min(100,Math.round(per)));
-  q("#v2-answer").replaceChildren(E("div",{class:"v2-light",style:"color:"+col},E("span",{text:word})),
-    E("div",null,E("h2",{text:per>=.1?`About ${one(per)} in every 100 people who see it would buy`:"Fewer than 1 in 1,000 people who see it would buy"}),
-      E("p",{text:`Likely somewhere between ${one(lo)} and ${one(hi)} in 100. Your goal was ${bar} in 100.`+(V?` We ran your market ${V.n} different ways, and it reached your goal in ${Math.round(V.p*100)} of every 100.`:"")}),
-      V2.runKind==="engine"?E("p",{class:"v2-small",text:"Re-scored the same people after your change. No new AI calls."}):"",
-      V2.runKind==="reask"&&S.pitchShift&&!S.pitchShift.failed?E("p",{class:"v2-small",text:Math.abs(S.pitchShift.avg)<.1?"People rated the new pitch about the same as the first one.":`People rated the new pitch ${S.pitchShift.avg>0?"higher":"lower"} than the first one (${S.pitchShift.avg>0?"+":""}${S.pitchShift.avg.toFixed(1)} on a 0 to 4 scale).`}):"",
-      profKey()==="b2b_out"?E("p",{class:"v2-small",text:checkNote()}):"",
-      V2.noReport?E("p",{class:"v2-small"},"The written explanation didn't come through, but the numbers are ready. ",E("button",{class:"v2-btn",type:"button",onclick:()=>runStages(LAST)},"Write it now")):"",
-      E("div",{class:"v2-people",role:"img","aria-label":`${lit} of 100 people shown as buyers`},...Array.from({length:100},(_,i)=>E("i",{class:i<lit?"y":null})))));
-  const bands=[[`Under ${T[0]}`,"harder than usual"],[`${T[0]} to ${T[1]}`,`normal for ${PROFILES[profKey()].label.toLowerCase()}`],[`${T[1]} to ${T[1]*2}`,"good"],[`Over ${T[1]*2}`,"great"]];const hiB=per<T[0]?0:per<T[1]?1:per<T[1]*2?2:3;
-  q("#v2-scale").replaceChildren(...bands.map(([a,b],i)=>E("div",{class:i===hiB?"here":null},E("b",{text:a+" in 100"}),b)));
-  // reasons
-  const RS=(S.report?.reasons_not_buy||[]).slice(0,3);const H=holdDown().rows.slice(0,3);
-  q("#v2-reasons").replaceChildren(E("h3",{text:"Why people said no"}),
-    ...(RS.length?RS.map(r=>E("div",{class:"v2-row"},E("b",{text:r.reason}),r.quote?E("span",{class:"q",text:`“${r.quote}”${r.who?" · "+r.who:""}`}):r.detail?E("span",{class:"q",text:r.detail}):"")):H.map(r=>E("div",{class:"v2-row"},E("b",{text:plainReason(r.t)}),E("span",{class:"q",text:`${r.n} of the people in your target`})))),
+  if(!S.agents.length){start();return}
+  const R=robust(),V=verdictCalc(),T=BAR_TYP[profKey()]||BAR_TYP.considered,goal=(S.lock?.bar||S.brief.bar||T[1])*10;
+  const la=per(),v=la.v*1000,lo=la.lo*1000,hi=la.hi*1000,p=V?V.p:v>=goal?.6:0;
+  const[word,col]=p>=.75?["Yes, most likely","var(--buy)"]:p>=.5?["Probably yes","var(--buy)"]:p>=.25?["Maybe","var(--consider)"]:["Not yet","var(--reject)"];
+  const lit=Math.min(100,Math.round(v/10)),g=Math.min(100,Math.round(goal/10));
+  const name=S.brief.name&&S.brief.name!=="Your product"?S.brief.name:"this";
+  q("#v2-answer").replaceChildren(
+    V2.example?E("div",{class:"v2-note"},E("p",{text:`This is an example: ${S.brief.name}. ${S.brief.pitch}`}),btn("Try my own idea",()=>{if(!needCode(start))start()},true)):"",
+    E("div",{class:"v2-word",style:"color:"+col},E("i"),E("span",{text:word})),
+    E("h1",{text:`${v>=1?"About "+n1(v):"Fewer than 1"} in every 1,000 people would buy ${name}`}),
+    E("p",{text:`${v>=goal?`That beats your goal of ${n1(goal)}.`:`Your goal is ${n1(goal)}.`} The real number could be anywhere from ${inK(lo)} to ${n1(Math.max(1,hi))}.`}),
+    V2.prev!=null?E("p",{class:"v2-note"},E("span",null,E("b",{text:Math.round(v)===Math.round(V2.prev)?"No real change. ":v>V2.prev?"Better. ":"Worse. "}),`Before your change it was ${inK(V2.prev)}. Now it's ${inK(v)}.`)):"",
+    V2.noReport?E("div",{class:"v2-note"},E("p",{text:"The numbers are ready, but the written part didn't come through."}),btn("Write it now",()=>runStages(LAST))):"",
+    E("div",{class:"v2-people",role:"img","aria-label":`${n1(v)} of 1,000 people would buy. The goal is ${n1(goal)}.`},...Array.from({length:100},(_,i)=>E("i",{class:i<lit?"y":i<g?"g":null}))),
+    E("div",{class:"v2-key"},E("span",{style:"--c:var(--buy)",text:`Would buy: ${inK(v)}`}),lit<g?E("span",{style:"--c:var(--consider)",text:`Still missing for your goal: ${n1(goal-v)}`}):"",E("span",{style:"--c:transparent",class:"v2-help",text:"Each figure is 10 people"})));
+  // what to do
+  const all=fixes(),pf=priceFix(),fx=[...(pf?[pf]:[]),...all].sort((a,b)=>b.gain-a.gain).slice(0,2);if(pf&&!fx.includes(pf))fx[1]=pf;const ideas=(S.report?.would_change||[]).concat(S.report?.landing_fixes||[]).slice(0,fx.length>1?1:2);
+  q("#v2-fixes").replaceChildren(E("h2",{text:"What to do next"}),fx.length||ideas.length?E("ol",{class:"v2-list"},
+      ...fx.map(f=>E("li",null,E("b",{text:f.t}),E("span",{class:"up",text:f.line||`About ${inK(f.gain)} more buyer${Math.round(f.gain)===1?"":"s"} in 1,000`}))),
+      ...ideas.map(t=>E("li",null,E("b",{text:plainReason(t)}),E("span",{class:"q",text:"An idea from the crowd. Not measured yet, so try it small first."})))):E("p",{text:"No single change helps much. Look at why people said no, below."}));
+  // why not
+  const RS=(S.report?.reasons_not_buy||[]).slice(0,3),H=RS.length?[]:holdDown().rows.slice(0,3);
+  q("#v2-reasons").replaceChildren(E("h2",{text:"Why people said no"}),E("ol",{class:"v2-list"},...(RS.length?RS.map(r=>E("li",null,E("b",{text:plainReason(r.reason)}),r.quote?E("span",{class:"q",text:`“${r.quote}”${r.who?" "+r.who:""}`}):"")):H.map(r=>E("li",null,E("b",{text:plainReason(r.t)}))))),
     V2.stale?E("p",{class:"v2-small",text:"These reasons are from before your last change."}):"");
-  // fixes: engine-tested first, then ideas from the report
-  let fx=[];try{const L=wiSingles(),b1=WI.base1;fx=L.map(x=>({d:(x.r.med-b1.med)*100,dd:wiDiff(x.sc)})).filter(x=>x.d>.05&&x.dd.length).sort((a,b)=>b.d-a.d);const seen=new Set();fx=fx.filter(x=>{const k=x.dd[0][0].split(/\s/)[0]+x.dd[0][1];if(seen.has(k))return false;seen.add(k);return true})}catch(e){}
-  const nFix=isPro()?4:2;const ideas=[...(S.report?.would_change||[]),...(S.report?.landing_fixes||[])].slice(0,isPro()?3:1);
-  q("#v2-fixes").replaceChildren(E("h3",{text:"Do these to win more buyers"}),
-    ...fx.slice(0,nFix).map(f=>E("div",{class:"v2-fix"},E("span",{text:f.dd[0][0]}),E("span",{class:"up",text:"+"+one(f.d)+" in 100"}),E("span",{class:"tag",text:f.dd[0][1]}))),
-    ...ideas.map(t=>E("div",{class:"v2-fix"},E("span",{text:t}),E("span",{class:"up",style:"color:var(--muted)",text:"to test"}),E("span",{class:"tag",text:"idea from the crowd, not measured"}))),
-    !fx.length&&!ideas.length?E("p",{class:"v2-small",text:"No single change moved many buyers. The reasons on the left are the place to start."}):"",
-    !isPro()&&fx.length>nFix?E("p",{class:"v2-small"},`${fx.length-nFix} more tested fixes in `,E("span",{class:"v2-pro",text:"Pro ◆"})):"");
-  // price
-  const pb=priceBand();q("#v2-price-card").replaceChildren(E("h3",{text:"Best price"}),
-    pb?E("p",null,"You'd earn the most at about ",E("b",{text:fmtP(pb.mid)}),pb.lo<pb.hi?` ${billTxt()}, and anywhere from ${fmtP(pb.lo)} to ${fmtP(pb.hi)} works about as well.`:` ${billTxt()}.`):E("p",{text:"Not enough data to find a best price."}),
-    pb?E("p",{class:"v2-small",text:pb.mid<S.brief.price*.9?`At ${fmtP(S.brief.price)} fewer people buy, and the higher price doesn't make up for it.`:pb.mid>S.brief.price*1.1?"You could charge a bit more without losing many buyers.":"Your price is about right."}):"",
-    S.rivals?.items?.length?E("div",{class:"v2-riv"},E("b",{text:"What similar things cost today"}),E("ul",null,...S.rivals.items.slice(0,5).map(i=>E("li",null,E("b",{text:i.name}),`: ${rivalPrice(i)}, ${rivalSame(i)} (`,E("a",{href:i.url,target:"_blank",rel:"noopener noreferrer nofollow"},i.domain),")"))),E("p",{class:"v2-small",text:`Found by web search. ${rivalOurs()}`})):"");
-  // how sure
-  const X=(()=>{try{return replication(R)}catch(e){return null}})(),cal=!!CALIBRATED[profKey()],ja=judgeAgree();const good=(X?.all?1:0)+(ja==="yes"?1:0)+(R&&!R.disagree?1:0);const lvl=profKey()==="b2b_out"?0:good>=2?1:0; // "Sure" stays unlit until a prediction holds up on a campaign it wasn't tuned on
-  
-  q("#v2-sure").replaceChildren(E("h3",{text:"How sure is this"}),E("div",{class:"v2-meter"},...["Unsure","Fairly sure","Sure"].map((t,i)=>E("span",{class:i===lvl?"on":null,text:t}))),
-    E("p",{style:"font-size:14.5px",text:[X?(X.all?"Two different AI models built the market and agreed.":"Two AI models built the market and disagreed on part of it."):isPro()?"Only one model built this market.":"Lite checks one model only.",ja==="yes"?"A Google AI that read the same people agreed on who is keenest.":ja==="partly"?"A Google AI that read the same people only partly agreed on who is keenest.":ja==="no"?"A Google AI that read the same people disagreed on who is keenest.":"",cal?"This kind of purchase was tuned on 2 past campaigns, but not checked on a new one yet.":"This kind of purchase hasn't been checked against real results yet, so read the number as optimistic.",R?.disagree?"Different versions of the crowd gave quite different numbers.":""].filter(Boolean).join(" ")}),
-    E("p",{class:"v2-small",text:"These are simulated people. Use the answer to choose what to test, then test it for real."}));
-  // assumptions
-  q("#v2-assumed").replaceChildren(E("h3",{text:"What I assumed"}),
-    V2.assumed.length?E("div",{class:"v2-ass"},...V2.assumed.flatMap(([k,v])=>[E("b",{text:k}),E("span",{text:v})])):E("p",{class:"v2-small",text:"Nothing: your description covered it."}),
-    E("p",{class:"v2-small",text:"If any of these is wrong, change it below. The answer can move when the facts change."}));
-  renderChange();renderQA();
-  q("#v2-audit").replaceChildren(E("p",null,E("b",{text:"The full audit"})," shows every person, what they said, the crowd network, the rules behind each number and the cost. It's for checking the work, not for deciding."),
-    isPro()?E("button",{class:"v2-btn",type:"button",onclick:openAudit},"Open the audit"):E("span",{class:"v2-pro",text:"Pro ◆"}));
-  const c=costSum(COST.run);q("#v2-cost").textContent=c.n?`This answer used about ${usd(c.usd)} (${inr(c.usd)}) of AI${c.est?", estimated":""}.`:"";}
+  q("#v2-price-card").hidden=!!pf||!priceBand();q("#v2-price-card").replaceChildren(E("h2",{text:"Your price"}),E("p",{text:`${fmtP(S.brief.price)} is about right. Changing it wouldn't earn you much more.`}));
+  renderNow();details(R,T,{v,lo,hi,goal})}
 
-function renderChange(){const B=S.brief;const box=q("#v2-change");
-  const price=E("input",{id:"v2-c-price",type:"number",min:"0",step:"1"});price.value=B.price;
-  const proof=E("select",{id:"v2-c-proof"},...[["none","No customers or reviews yet"],["some","A few happy customers"],["strong","Lots of reviews"]].map(([v,l])=>E("option",{value:v,selected:B.proof===v?true:null},l)));
-  const goal=E("input",{id:"v2-c-bar",type:"number",min:"0.1",step:"0.5"});goal.value=S.lock?.bar||B.bar;
-  const pitch=E("textarea",{id:"v2-c-pitch",rows:"3"});pitch.value=B.pitch||"";
-  const aud=E("input",{id:"v2-c-aud"});aud.value=B.aud||"";
-  const verdict=E("div",{class:"v2-verdict free"});const go=E("button",{class:"v2-btn primary",type:"button"},"Check again");
-  const read=()=>({price:Math.max(0,num(price.value,B.price)),proof:proof.value,bar:Math.max(.1,num(goal.value,S.lock?.bar||B.bar)),pitch:pitch.value,aud:aud.value});
-  const upd=()=>{const k=changeKind(read());go.disabled=k.kind==="none"||(!isPro()&&k.kind!=="engine");
-    const M={none:["free","₹0","Nothing changed yet. Edit anything above to see what checking again costs."],engine:["free","₹0 · instant",`Only ${k.d.join(" and ")} changed, so I'll re-score the same people. No new AI calls.`],reask:["some","about ₹6 · 1 to 2 min","The pitch changed. A judge compares the new words with the old ones for each person, and the number moves with their reaction. Their background stays the same."],full:["full","about ₹60 · 6 min","Who it's for changed, so it needs a new crowd: a full run."]}[k.kind];
-    verdict.className="v2-verdict "+M[0];verdict.replaceChildren(E("b",{text:M[1]}),E("span",{text:M[2]}),!isPro()&&k.kind!=="engine"&&k.kind!=="none"?E("span",{class:"v2-pro",text:" Pro ◆"}):"")};
-  [price,proof,goal,pitch,aud].forEach(x=>x.addEventListener("input",upd));go.onclick=()=>rerun(read());
-  box.replaceChildren(E("h3",{text:"Change something and check again"}),
-    E("div",{class:"v2-change"},E("div",{class:"grid"},E("label",{for:"v2-c-price"},`Price (${billTxt().replace(/^\//,"")})`,price),E("label",{for:"v2-c-proof"},"What buyers can see",proof),E("label",{for:"v2-c-bar"},"Your goal, buyers in 100",goal)),
-      E("label",{for:"v2-c-pitch"},"What it does, as your ad would say it",pitch),E("label",{for:"v2-c-aud"},"Who it's for",aud),verdict,E("div",null,go)));upd()}
+/* what now: three doors, one open at a time */
+function renderNow(){const box=q("#v2-now");if(V2.example){box.hidden=true;return}box.hidden=false;
+  const door=(k,t)=>{const b=btn(t,()=>{V2.open=V2.open===k?"":k;renderNow();if(V2.open)q("#v2-now .v2-box")?.scrollIntoView({block:"nearest",behavior:"smooth"})});b.setAttribute("aria-expanded",String(V2.open.startsWith(k)));return b};
+  box.replaceChildren(E("h2",{text:"What now?"}),E("div",{class:"v2-go"},door("change","Change something"),door("ask","Ask a question"),btn("New idea",()=>{q("#v2-text").value=q("#v2-price").value=q("#v2-who").value="";Object.assign(W,{read:"",noPrice:false,noWho:false,fp:false,fw:false,cur:"₹",bill:"month"});draft();start()})),
+    V2.open.startsWith("change")?changeBox():V2.open==="ask"?askBox():"",E("p",{class:"v2-small",text:"These are pretend people. Before you spend real money, show it to 10 real ones."}))}
+const CH={price:["The price","New price"],pitch:["The words","How would you describe it now?"],who:["Who it's for","Who is it for now?"],proof:["Reviews or customers","What can buyers see today?"],goal:["My goal","How many buyers in 1,000 do you want?"]};
+function changeBox(){const w=V2.open.split(":")[1],B=S.brief,bar=S.lock?.bar||B.bar;
+  if(!w)return E("div",{class:"v2-box"},E("h3",{text:"What do you want to change?"}),E("div",{class:"v2-pick"},...Object.entries(CH).map(([k,[t]])=>E("button",{type:"button",onclick:()=>{V2.open="change:"+k;renderNow();q("#v2-c")?.focus()}},t))));
+  let f;if(w==="pitch"){f=E("textarea",{id:"v2-c",rows:"4"});f.value=B.pitch||""}
+  else if(w==="proof")f=E("div",{class:"v2-pick",id:"v2-c",role:"group","aria-label":CH.proof[1]},...[["none","No customers yet"],["some","A few happy customers"],["strong","Lots of good reviews"]].map(([v,t])=>E("button",{type:"button","data-v":v,"aria-pressed":String(B.proof===v),onclick:e=>f.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.target)))},t)));
+  else{f=E("input",{id:"v2-c",inputmode:w==="who"?null:"decimal",autocomplete:"off"});f.value=w==="price"?B.price:w==="goal"?Math.round(bar*10):B.aud||""}
+  const m=E("p",{class:"v2-msg",role:"alert",hidden:true});
+  const go=()=>{const c={price:B.price,proof:B.proof,bar,pitch:B.pitch||"",aud:B.aud||""},n=parseFloat(String(f.value||"").replace(/[^\d.]/g,""));
+    if(w==="price"||w==="goal"){if(!(n>0)){say(m,"Type a number bigger than 0.");return}if(w==="price")c.price=n;else c.bar=Math.min(100,n/10)}
+    else if(w==="proof")c.proof=f.querySelector('[aria-pressed="true"]')?.dataset.v||B.proof;
+    else{if(f.value.trim().length<3){say(m,"Type something in the box first.");return}c[w==="who"?"aud":"pitch"]=f.value}
+    if(changeKind(c).kind==="none"){say(m,"That's the same as before. Change it, then check again.");return}rerun(c)};
+  const form=E("form",{class:"v2-box",novalidate:true},w==="proof"?E("b",{text:CH[w][1]}):E("label",{class:"l",for:"v2-c",text:CH[w][1]+(w==="price"?` (${S.brief.cur}, ${billWord[B.bill]||"every month"})`:"")}),f,m,
+    E("div",{class:"v2-go"},E("button",{class:"v2-btn primary",type:"submit"},"Check again"),link("Change something else",()=>{V2.open="change";renderNow()})),
+    E("p",{class:"v2-small",text:w==="who"?"New people need a new crowd: about 6 minutes, and about ₹60 of AI.":w==="pitch"?"The same people read your new words: about 2 minutes, and about ₹6 of AI.":"Free, and takes a second."}));
+  form.onsubmit=e=>{e.preventDefault();go()};return form}
+function askBox(){const input=E("input",{id:"v2-q",placeholder:"Would a free first week help?","aria-label":"Your question",autocomplete:"off"}),m=E("p",{class:"v2-msg",role:"alert",hidden:true});
+  const ask=async t=>{t=String(t||"").trim();if(!t){say(m,"Type a question first.");return}if(S.asking){say(m,"Still answering the last one.");return}if(needCode(()=>{show("v2-res");ask(t)}))return;const p=askRun(t);renderNow();await p;renderNow();save()};
+  const form=E("form",{class:"v2-form"},input,m,E("div",{class:"v2-go"},E("button",{class:"v2-btn primary",type:"submit"},"Ask")));form.onsubmit=e=>{e.preventDefault();ask(input.value)};
+  return E("div",{class:"v2-box"},E("h3",{text:"What do you want to know?"}),(S.askLog||[]).length?E("div",{class:"v2-thread"},...S.askLog.flatMap(x=>[E("div",{class:"v2-bubble me",text:x.q}),E("div",{class:"v2-bubble",text:x.a==null?"Thinking…":x.a})])):E("div",{class:"v2-pick"},...ASK_CHIPS.slice(0,3).map(c=>E("button",{type:"button",onclick:()=>ask(c)},c))),form)}
 
-function renderQA(){const box=q("#v2-qa");const can=!!sampleFn&&!V2.busy&&!S.asking&&(isPro()||V2.asked<3);
-  const input=E("input",{id:"v2-q",placeholder:"e.g. Would a free first week help?","aria-label":"Your question"});
-  const askIt=async t=>{t=String(t||"").trim();if(!t||!can)return;V2.asked++;const p=askRun(t);renderQA();await p;renderQA();save()};
-  const form=E("form",{class:"v2-qform"},input,E("button",{class:"v2-btn",type:"submit",disabled:can?null:true},"Ask"));form.onsubmit=e=>{e.preventDefault();askIt(input.value)};
-  box.replaceChildren(E("h3",{text:"Ask anything about this answer"}),
-    E("div",{class:"v2-qchips"},...ASK_CHIPS.slice(0,4).map(c=>E("button",{type:"button",disabled:can?null:true,onclick:()=>askIt(c)},c))),
-    E("div",{class:"v2-thread"},...(S.askLog||[]).flatMap(x=>[E("div",{class:"v2-bubble me",text:x.q}),E("div",{class:"v2-bubble",text:x.a==null?"Thinking…":x.a})])),form,
-    !isPro()?E("p",{class:"v2-small"},`${Math.max(0,3-V2.asked)} of 3 questions left in Lite. Unlimited in `,E("span",{class:"v2-pro",text:"Pro ◆"})):"")}
+function details(R,T,o){const X=(()=>{try{return replication(R)}catch(e){return null}})(),cal=!!CALIBRATED[profKey()],ja=judgeAgree(),c=costSum(COST.run),V=verdictCalc(),sec=(t,...k)=>E("section",null,E("h3",{text:t}),...k);
+  q("#v2-details").replaceChildren(
+    sec("How sure is this?",E("p",{text:[X?(X.all?"Two different AI models made their own crowd and agreed.":"Two AI models made their own crowd and disagreed on part of it."):V2.example?"":"Only one AI model made this crowd.",V?`We ran it ${V.n} different ways. It reached the goal in ${Math.round(V.p*100)} of every 100.`:"",ja==="yes"?"A Google AI agreed on who is keenest.":ja==="partly"?"A Google AI only partly agreed on who is keenest.":ja==="no"?"A Google AI disagreed on who is keenest.":"",R?.disagree?"Different crowds gave quite different numbers, so be careful.":"",cal?"This kind of product was tuned on 2 real campaigns, but not proven on a new one yet.":"This kind of product hasn't been checked against real results, so the number may be too hopeful."].filter(Boolean).join(" ")}),profKey()==="b2b_out"?E("p",{text:checkNote()}):""),
+    sec("What's normal?",E("p",{text:`For this kind of product (${PROFILES[profKey()].label.toLowerCase()}), ${n1(T[0]*10)} to ${n1(T[1]*10)} buyers in 1,000 is usual. Yours is ${inK(o.v)}.`})),
+    V2.assumed.length?sec("What I guessed",E("dl",null,...V2.assumed.flatMap(([k,v])=>[E("dt",{text:k}),E("dd",{text:v})]))):"",
+    S.rivals?.items?.length?sec("What similar things cost today",E("ul",null,...S.rivals.items.slice(0,5).map(i=>E("li",null,E("b",{text:i.name}),`: ${rivalPrice(i)}, ${rivalSame(i)} (`,E("a",{href:i.url,target:"_blank",rel:"noopener noreferrer nofollow"},i.domain),")"))),E("p",{class:"v2-small",text:`Found by web search. ${rivalOurs()}`})):"",
+    sec("Every person and every number",E("p",{text:"See each pretend person, what they said, and the rules behind the numbers."}),E("div",{class:"v2-go"},btn("Open the full audit",openAudit))),
+    c.n?E("p",{class:"v2-small",text:`This answer used about ${inr(c.usd)} of AI${c.est?", estimated":""}.`}):"")}
 
-/* ---------- audit door (Pro) ---------- */
+/* ---------- example answer: no code needed ---------- */
+function example(){SK="ledgerly";fillForm(PRESETS.ledgerly);sampleInstant();V2.example=true;V2.assumed=[];V2.prev=null;V2.noReport=V2.stale=false;V2.open="";COST.run=[];renderAnswer();show("v2-res")}
+q("#v2-ex1").onclick=q("#v2-ex2").onclick=example;
+
+/* ---------- the audit ---------- */
 function openAudit(){document.body.classList.add("v2-audit");showIntake(3);try{q("#main").classList.remove("mini");const b=q("#btn-mini");if(b)b.textContent="Shrink"}catch(e){}q("#v2-back").hidden=false;setTimeout(()=>{try{resize();renderAll();switchTab("insights")}catch(e){}},60)}
 q("#v2-back").onclick=()=>{document.body.classList.remove("v2-audit");q("#v2-back").hidden=true;renderAnswer();show("v2-res")};
 
-/* ---------- saved runs: pick up where you left off ---------- */
+/* ---------- saved answer ---------- */
 function save(){try{const L=(S.casts?.list||[]).map(x=>({k:x.k,model:x.model,main:!!x.main,segsData:x.main?null:x.segsData,persData:x.main?null:x.persData}));
-  localStorage.setItem(KEY,JSON.stringify({v:1,at:Date.now(),text:V2.text,assumed:V2.assumed,brief:S.brief,lock:S.lock,segments:S.segments,personas:S.personas,feed:S.feed,report:S.report,critic:S.critic,casts:L,askLog:S.askLog||[],runKind:V2.runKind,stale:!!V2.stale,step:V2.at,noReport:V2.noReport,ax:AX,rivals:S.rivals,judge:S.judge,castPitch:S.castPitch,judgedPitch:S.judgedPitch,pitchShift:S.pitchShift}))}catch(e){log("couldn't save this run in the browser: "+(e?.message||e))}}
+  localStorage.setItem(KEY,JSON.stringify({v:1,at:Date.now(),text:V2.text,ov:V2.ov,prev:V2.prev,assumed:V2.assumed,brief:S.brief,lock:S.lock,segments:S.segments,personas:S.personas,feed:S.feed,report:S.report,critic:S.critic,casts:L,askLog:S.askLog||[],runKind:V2.runKind,stale:!!V2.stale,step:V2.at,noReport:V2.noReport,ax:AX,rivals:S.rivals,judge:S.judge,castPitch:S.castPitch,judgedPitch:S.judgedPitch,pitchShift:S.pitchShift}))}catch(e){log("couldn't save this run in the browser: "+(e?.message||e))}}
 function restore(d){fillForm(d.brief);S.brief={...d.brief};S.lock=d.lock;S.segments=d.segments;S.personas=d.personas;S.feed=d.feed||[];S.report=d.report;S.critic=d.critic||null;S.isSample=false;S.askLog=d.askLog||[];S.runPrice=S.probe=d.brief.price;AX=d.ax||{};S.rivals=d.rivals||null;S.judge=d.judge||null;S.castPitch=d.castPitch||d.brief.pitch;S.judgedPitch=d.judgedPitch||d.brief.pitch;S.pitchShift=d.pitchShift||null;V2.at=d.step??STAGES.length;V2.noReport=!!d.noReport;
   replayNumbers();S.casts=d.casts?.length?{src:"claude",key:"",list:d.casts.map(x=>x.main?{k:0,model:"opus",main:true,segsData:S.segments,persData:S.personas}:x)}:null;
-  V2.text=d.text||"";V2.assumed=d.assumed||[];V2.runKind=d.runKind||"full";V2.stale=!!d.stale;if(V2.at<LAST&&V2.runKind==="full")return runStages(V2.at);renderAnswer();show("v2-res")}
-(function offerResume(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!d?.brief||!d.personas?.length)return;
-  const box=q("#v2-resume");box.hidden=false;box.replaceChildren(E("span",null,d.step!=null&&d.step<LAST&&d.runKind==="full"?"An unfinished market: ":"Your last market: ",E("b",{text:d.brief.name||"Untitled"}),` · ${new Date(d.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`),
-    E("button",{class:"v2-btn",type:"button",onclick:()=>{try{restore(d)}catch(e){log("couldn't reopen the last run: "+(e?.message||e),"err");box.hidden=true}}},d.step!=null&&d.step<LAST&&d.runKind==="full"?"Carry on with it":"Open it"),
-    E("button",{class:"v2-btn",type:"button",onclick:()=>{try{localStorage.removeItem(KEY)}catch(e){}box.hidden=true}},"Forget it"))})();
+  V2.example=false;V2.open="";V2.text=d.text||"";V2.ov=d.ov||null;V2.prev=d.prev??null;V2.assumed=d.assumed||[];V2.runKind=d.runKind||"full";V2.stale=!!d.stale;if(V2.at<LAST&&V2.runKind==="full")return runStages(V2.at);renderAnswer();show("v2-res")}
+function resumeBox(){const box=q("#v2-resume");box.replaceChildren();let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!d?.brief||!d.personas?.length)return;
+  const half=d.step!=null&&d.step<LAST&&d.runKind==="full",nm=d.brief.name&&d.brief.name!=="Your product"?d.brief.name:"your last idea";
+  box.append(E("span",{text:half?`You stopped halfway with ${nm}.`:`Your last answer: ${nm}, ${new Date(d.at).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}`}),btn(half?"Carry on":"Open it",()=>{try{restore(d)}catch(e){log("couldn't reopen the last run: "+(e?.message||e),"err");showErr("I couldn't open that answer. You can start a new one.")}}))}
 
-q("#v2-new").onclick=()=>{q("#v2-ask").hidden=true;q("#v2-run").textContent="Run the market";show("v2-input");q("#v2-text").focus()};
+/* ---------- does it guess right? real results in, one button, plain grades ---------- */
+const TT={cur:null,msg:"",form:"",t0:0,timer:null,sure:null};
+const WHAT={reach_engaged:"got interested",engaged_tried:"signed up",tried_paid:"bought after trying",engaged_paid:"bought",reach_paid:"bought"};
+function getCases(){try{const d=JSON.parse(localStorage.getItem(CASES)||"[]");return(Array.isArray(d)?d:d.cases||[]).filter(c=>c&&c.id)}catch(e){return[]}}
+function putCases(L){try{localStorage.setItem(CASES,JSON.stringify({cases:L}));return true}catch(e){TT.msg="This browser wouldn't save that. Try again outside a private window.";return false}}
+const ready=c=>c.status!=="needs_data"&&!!(c.brief?.pitch||c.text);
+const known=c=>(c.actual?.metrics||[]).some(m=>m.primary!==false&&m.k!=null);
+const resOf=(c,web)=>BENCH.results.find(r=>r.id===c.id&&r.engine===ENGINE_V&&!!r.web===web);
+const main=r=>(r?.scores||[]).filter(s=>s.primary);
+/* good: the guess is a rate the real result allows. close: only its range overlaps. missed: neither */
+const grade=s=>s.k==null?null:s.med>=s.alo&&s.med<=s.ahi?["Good guess","var(--buy)",2]:s.hit?["Close","var(--consider)",1]:["Missed","var(--reject)",0];
+const ofN=(r,n)=>{const x=r*n;return x<.5?`nearly 0 of ${n1(n)}`:`about ${n1(x)} of ${n1(n)}`};
+function caseCard(c){const a=resOf(c,TREG),b=TREG?resOf(c,false):null,on=TT.cur===c.id,M=(c.actual?.metrics||[]).filter(m=>m.primary!==false),wait=M.some(m=>m.k==null);
+  return E("div",{class:"v2-case"+(on?" on":"")},E("header",null,E("b",{text:c.easy||c.label||c.id}),on?E("span",{class:"v2-grade",style:"--c:var(--accent)",id:"v2-tnow",text:"Guessing now"}):BENCH.running&&TT.todo?.includes(c.id)?E("span",{class:"v2-help",text:"Waiting"}):""),
+    ...M.map((m,i)=>{const s=main(a)[i],s2=main(b)[i],g=s&&grade(s),n=m.n;return E("div",{class:"v2-pair"},
+      E("span",{text:"What happened"}),E("b",{text:m.k==null?`Not known yet (${n?n1(n)+" people":"no count"})`:`${n1(m.k)} of ${n1(n)} ${WHAT[m.stage]||""}`}),
+      s?E("span",{text:"Its guess"}):"",s?E("b",null,ofN(s.med,n)," ",g?E("span",{class:"v2-grade",style:"--c:"+g[1],text:g[0]}):E("span",{text:WHAT[m.stage]||""})):"",
+      s2?E("span",{text:"Without online prices"}):"",s2?E("b",null,ofN(s2.med,n)," ",grade(s2)?E("span",{class:"v2-grade",style:"--c:"+grade(s2)[1],text:grade(s2)[0]}):""):"")}),
+    c.tuned?E("p",{class:"v2-small",text:"It learned from this one, so a good guess here proves little."}):"",
+    BENCH.running?"":E("div",{class:"v2-go"},wait?link("I know what happened now",()=>{TT.form="known:"+c.id;renderTest()}):"",TT.sure===c.id?E("span",null,"Remove it? ",link("Yes, remove",()=>{putCases(getCases().filter(x=>x.id!==c.id));TT.sure=null;renderTest()})," ",link("No",()=>{TT.sure=null;renderTest()})):link("Remove",()=>{TT.sure=c.id;renderTest()})),
+    TT.form==="known:"+c.id?knownForm(c):"")}
+function knownForm(c){const M=c.actual.metrics,m=E("p",{class:"v2-msg",role:"alert",hidden:true}),F=M.map((x,i)=>x.k==null?{i,n:Object.assign(E("input",{id:"kn"+i,inputmode:"numeric"}),{value:x.n||""}),k:E("input",{id:"kk"+i,inputmode:"numeric"})}:null).filter(Boolean);
+  const f=E("form",{class:"v2-form",novalidate:true},...F.flatMap(x=>[E("label",{for:"kn"+x.i,text:"How many people did you reach?"}),x.n,E("label",{for:"kk"+x.i,text:`How many ${WHAT[M[x.i].stage]}?`}),x.k]),m,E("div",{class:"v2-go"},E("button",{class:"v2-btn primary",type:"submit"},"Save"),link("Cancel",()=>{TT.form="";renderTest()})));
+  f.onsubmit=e=>{e.preventDefault();const out=F.map(x=>({i:x.i,n:whole(x.n.value),k:whole(x.k.value)}));const bad=out.map(checkKN).find(Boolean);if(bad){say(m,bad);return}
+    const L=getCases(),d=L.find(x=>x.id===c.id);out.forEach(o=>Object.assign(d.actual.metrics[o.i],{n:o.n,k:o.k}));d.status="scored";putCases(L);BENCH.results.forEach(r=>{if(r.id===d.id)r.scores=benchScore(d,r.samples,r.spread)});benchSave();TT.form="";renderTest()};return f}
+const whole=v=>/^\s*[\d,]+\s*$/.test(v)?+v.replace(/[,\s]/g,""):null;
+const checkKN=o=>!(o.n>0)?"Type how many people, as a whole number.":o.k==null?"Type how many, as a whole number. 0 is fine.":o.k>o.n?"The second number can't be bigger than the first.":"";
+function addForm(){const D=TT.d=TT.d||{text:"",price:"",who:"",n:"",k:"",bill:"month",stage:"reach_paid"},m=E("p",{class:"v2-msg",role:"alert",hidden:true});
+  const F=(id,l,tag,p)=>{const x=E(tag||"input",{id:"t-"+id,autocomplete:"off",...p});x.value=D[id];x.addEventListener("input",()=>D[id]=x.value);return[E("label",{class:"l",for:"t-"+id,text:l}),x]};
+  const pick=(key,lab,O)=>{const w=E("div",{class:"v2-pick",role:"group","aria-label":lab},...O.map(([v,t])=>E("button",{type:"button","aria-pressed":String(D[key]===v),onclick:e=>{D[key]=v;w.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.target)))}},t)));return w};
+  const f=E("form",{class:"v2-box",novalidate:true},E("h2",{text:"Tell me about something you already sold"}),E("p",{class:"v2-help",text:"Describe it as it was before you started. Don't write the result in the first box."}),
+    ...F("text","What did you sell?","textarea",{rows:"3"}),...F("price","What did it cost? (₹)",null,{inputmode:"decimal"}),pick("bill","How often they paid",[["month","Every month"],["one-time","Just once"],["year","Every year"]]),...F("who","Who was it for?"),
+    E("b",{text:"What did you count?"}),pick("stage","What did you count",[["reach_paid","People who saw it"],["engaged_paid","People who clicked or talked to me"]]),...F("n","How many people was that?",null,{inputmode:"numeric"}),...F("k","How many of them bought?",null,{inputmode:"numeric"}),m,
+    E("div",{class:"v2-go"},E("button",{class:"v2-btn primary",type:"submit"},"Save this result"),link("Cancel",()=>{TT.form="";renderTest()})));
+  f.onsubmit=e=>{e.preventDefault();const price=parseFloat(D.price.replace(/[^\d.]/g,"")),o={n:whole(D.n),k:whole(D.k)};
+    const bad=D.text.trim().split(/\s+/).filter(Boolean).length<5?"Tell me a little more about what you sold.":!(price>0)?"Type the price as a number, like 499.":D.who.trim().length<3?"Say who it was for.":checkKN(o);if(bad){say(m,bad);return}
+    const words=D.text.trim().split(/\s+/),c={id:"my-"+Date.now(),label:words.slice(0,6).join(" ").replace(/[.,;:]$/,"")+(words.length>6?"…":""),status:"scored",text:D.text.trim(),ov:{price,bill:D.bill,cur:"₹",aud:D.who.trim()},actual:{metrics:[{stage:D.stage,k:o.k,n:o.n,primary:true}]}};
+    if(putCases([...getCases(),c])){TT.form="";TT.d=null;TT.msg="Saved."}renderTest()};return f}
+function pickFile(){const i=E("input",{type:"file",accept:".json,application/json",id:"v2-file",hidden:true});i.onchange=()=>loadFile(i.files[0]);q("#v2-test").append(i);i.click()}
+async function loadFile(f){if(!f)return;let L=null;try{const d=JSON.parse(await f.text());L=(Array.isArray(d)?d:d.cases||[]).filter(c=>c&&c.id&&(c.brief||c.text)&&c.actual)}catch(e){}
+  if(!L){TT.msg="That file is damaged, so I couldn't read it. Nothing was changed."}else if(!L.length)TT.msg="There are no saved results in that file. Nothing was changed.";
+  else{const ids=new Set(L.map(c=>c.id));if(putCases([...getCases().filter(c=>!ids.has(c.id)),...L]))TT.msg=`Added ${L.length} result${L.length>1?"s":""}.`}renderTest()}
+/* one try each way: is the average miss smaller with online prices? */
+function compare(L){const A=[],B=[];L.forEach(c=>{const a=main(resOf(c,true)),b=main(resOf(c,false));a.forEach((s,i)=>{if(s.k!=null&&b[i]){A.push(Math.abs(Math.log10(s.ratio)));B.push(Math.abs(Math.log10(b[i].ratio)))}})});if(!A.length)return null;
+  const avg=x=>x.reduce((s,v)=>s+v,0)/x.length,a=avg(A),b=avg(B),d=b-a;return(Math.abs(d)<.08?"Looking up prices online made no real difference.":d>0?"It guessed better when it looked up prices online.":"It guessed worse when it looked up prices online.")+` Its guesses were off by about ${(10**a).toFixed(1)} times with online prices, and ${(10**b).toFixed(1)} times without. That's one try each, so it's a hint, not proof.`}
+function renderTest(){const box=q("#v2-test"),all=getCases(),L=all.filter(ready),wait=all.length-L.length,run=BENCH.running,left=web=>L.filter(c=>!resOf(c,web)),cost=n=>`About ${n*3} minutes, and about ₹${n*65} of AI.`;
+  const done=L.flatMap(c=>main(resOf(c,TREG))).filter(s=>s.k!=null),good=done.filter(s=>grade(s)[2]===2).length,close=done.filter(s=>grade(s)[2]===1).length,fresh=L.filter(c=>!c.tuned).flatMap(c=>main(resOf(c,TREG))).filter(s=>s.k!=null).length;
+  const kids=[E("h1",{text:"Does it guess right?"}),E("p",{class:"v2-help",text:"Give it things you really sold. It guesses without seeing what happened. Then we compare."})];
+  if(TT.form==="add")kids.push(addForm());
+  else{
+    if(run)kids.push(E("div",{class:"v2-bar",role:"progressbar"},E("i",{id:"v2-tbar"})),E("p",{class:"v2-help",id:"v2-teta"}),E("div",{class:"v2-go"},btn("Stop",()=>{BENCH.stop=true;stopAll();const x=q("#v2-tnow");if(x)x.textContent="Stopping"})));
+    if(TT.msg)kids.push(E("p",{class:"v2-msg",role:"status",text:TT.msg}));
+    if(!run&&done.length)kids.push(E("div",{class:"v2-box"},E("h2",{text:`${good} of ${done.length} ${done.length===1?"guess was":"guesses were"} good`}),E("p",{text:`${close} ${close===1?"was":"were"} close, and ${done.length-good-close} missed.`}),E("p",{text:fresh?"The more real results you add, the more this means.":"These are results it learned from, like an exam it has seen before. Add a new result for a fair test."}),compare(L)?E("p",{text:compare(L)}):""));
+    if(!run){const a=left(TREG),b=TREG?left(false).filter(known):[],K=L.filter(known).length;
+      if(!L.length)kids.push(E("div",{class:"v2-go"},btn("Add something I sold",()=>{TT.form="add";TT.msg="";renderTest()},true),btn("Load a file",pickFile)));
+      else if(a.length)kids.push(E("div",{class:"v2-go"},btn(a.length<L.length?"Carry on with the test":"Start the test",()=>runTest(false),true)),E("p",{class:"v2-small",text:cost(a.length)+" You can stop any time. Finished ones are saved."}));
+      else if(b.length)kids.push(E("div",{class:"v2-go"},btn(b.length<K?"Carry on without online prices":"Try again without online prices",()=>runTest(true),true)),E("p",{class:"v2-small",text:"This shows if looking up prices online really helps. "+cost(b.length)}));
+      else kids.push(E("div",{class:"v2-go"},btn("Add something I sold",()=>{TT.form="add";TT.msg="";renderTest()},true)))}
+    if(L.length)kids.push(E("div",{class:"v2-cases"},...L.map(caseCard)));
+    if(wait>0)kids.push(E("p",{class:"v2-small",text:`${wait} more ${wait>1?"are":"is"} waiting for real numbers.`}));
+    if(L.length&&!run)kids.push(E("div",{class:"v2-go"},left(TREG).length||TREG&&left(false).filter(known).length?link("Add something I sold",()=>{TT.form="add";TT.msg="";renderTest()}):"",link("Load a file",pickFile),BENCH.results.length?link("Save results to a file",dl):""));
+    if(L.length)kids.push(E("details",{class:"v2-more"},E("summary",{text:"What the grades mean"}),E("div",null,E("p",{text:"Good guess: the real result fits the guess. Close: it only fits the outer edge of the guess. Missed: it doesn't fit."}),E("p",{text:"With few people, luck plays a big part. 2 of 206 could easily have been 1 or 4."}))))}
+  if(!run)kids.push(E("div",{class:"v2-go"},link("Back to the start",()=>{location.href=location.pathname})));
+  box.replaceChildren(...kids);if(run)testBar()}
+function dl(){const a=E("a",{href:URL.createObjectURL(new Blob([JSON.stringify({engine:ENGINE_V,exported:new Date().toISOString(),results:BENCH.results},null,1)],{type:"application/json"})),download:"marketroom-bench-"+new Date().toISOString().slice(0,10)+".json"});document.body.append(a);a.click();a.remove()}
+function testBar(){const n=TT.todo.length,i=TT.todo.indexOf(TT.cur),in1=Math.min(.95,(Date.now()-TT.t0)/18e4),b=q("#v2-tbar"),t=q("#v2-teta");if(!b)return;b.style.width=Math.max(2,(i+in1)/n*100).toFixed(1)+"%";t.textContent=`Number ${i+1} of ${n}. About ${Math.max(1,Math.ceil((n-i-in1)*3))} minutes left. You can use other tabs. Just don't close this one.`}
+async function runTest(noWeb){if(BENCH.running||needCode(()=>{openTest();runTest(noWeb)}))return;const web=TREG&&!noWeb,todo=getCases().filter(c=>ready(c)&&!resOf(c,web)&&(!noWeb||known(c)));if(!todo.length){renderTest();return}
+  BENCH.running=true;BENCH.stop=false;BENCH.noWeb=noWeb;V2.stop=false;STOPPED=false;TT.msg="";TT.sure=null;TT.form="";TT.todo=todo.map(c=>c.id);awake(true);TT.timer=setInterval(testBar,2000);
+  try{for(const c of todo){TT.cur=c.id;TT.t0=Date.now();renderTest();
+      if(!c.brief?.pitch){const r=await readCase(c.text,c.ov);c.brief=r.brief;const L=getCases(),d=L.find(x=>x.id===c.id);if(d){d.brief=r.brief;putCases(L)}}
+      const r=await benchRunCase(c);BENCH.results=BENCH.results.filter(x=>!(x.id===r.id&&x.engine===r.engine&&!!x.web===!!r.web));BENCH.results.push(r);benchSave();log(`test: ${c.id} done, ${usd(r.cost.usd)}`,"ok")}
+    TT.msg="All done."}
+  catch(e){if(e?.code==="cancelled"||e?.name==="AbortError"||BENCH.stop)TT.msg="Stopped. The finished ones are saved.";
+    else{log("test failed: "+errCopy(e),"err");TT.msg=errCopy(e)+" The finished ones are saved.";if(e?.code==="bad_code"){forget();TT.code=true}}}
+  finally{clearInterval(TT.timer);awake(false);BENCH.running=false;BENCH.noWeb=false;TT.cur=null;ctl=null;try{setLoading(null)}catch(e){}setBusy(false);S.report=null}
+  if(TT.code){TT.code=false;askCode(openTest,"Your saved code doesn't work any more. Type the new one.")}else renderTest()}
+function openTest(){show("v2-test");renderTest()}
+q("#v2-totest").onclick=()=>{if(V2.busy)return;if(location.hash==="#test")route();else location.hash="test"};
+function route(){if(location.hash==="#bench"){location.replace("#test");return}if(V2.busy||BENCH.running)return;if(location.hash==="#test"){if(!needCode(openTest))openTest()}else if(!q("#v2-test").hidden)start()}
+window.addEventListener("hashchange",route);
+
+/* ---------- open ---------- */
+setTimeout(()=>{const test=location.hash==="#test"||location.hash==="#bench";
+  if(ON_WEB&&!sampleFn){askCode(test?openTest:start);return}
+  if(test)route();else start();
+  sampleFn?.status?.then?.(d=>{if(d?.bad==="bad_code"&&!V2.busy&&!BENCH.running){forget();askCode(test?openTest:start,"Your saved code doesn't work any more. Type the new one.");return}priv();if(!q("#v2-test").hidden&&!TT.form)renderTest()})},60);
 })();
 
 </script>

@@ -3152,6 +3152,7 @@ const EXAMPLE="TiffinTrack brings home-cooked lunch to your office every weekday
 const W={q:1,read:"",price:null,bill:"month",cur:"₹",who:"",noPrice:false,noWho:false,noWhere:false,offers:[],offer:null,other:false};
 const LAST_Q=5,blankW={read:"",noPrice:false,noWho:false,noWhere:false,fp:false,fw:false,fr:false,cur:"₹",bill:"month",offers:[],offer:null,other:false,ai:false};
 PLAIN=true;
+const low1=t=>/^[A-Z][a-z]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
 const billWord={month:"every month","one-time":"once",year:"every year"};
 const money=(p,c,b)=>`${c}${Math.round(p*100)/100>=1000?Math.round(p).toLocaleString("en-IN"):p} ${billWord[b]||""}`.trim();
 function draft(){try{localStorage.setItem(DRAFT,JSON.stringify({text:q("#v2-text").value,price:q("#v2-price").value,who:q("#v2-who").value,where:q("#v2-where").value,live:q("#v2-live").value,w:W}))}catch(e){}}
@@ -3190,9 +3191,9 @@ function go(n){W.q=n;document.querySelectorAll("#v2-form [data-q]").forEach(d=>d
 function bills(){document.querySelectorAll("#v2-bill button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===W.bill)))}
 document.querySelectorAll("#v2-bill button").forEach(b=>b.onclick=()=>{W.bill=b.dataset.b;bills();draft()});
 function summary(){const row=(k,v,n)=>E("div",null,E("span",{text:k}),E("p",{text:v}),link("Change",()=>go(n)));
-  q("#v2-sum").replaceChildren(row("What you sell",q("#v2-text").value.trim(),1),row("Price",W.noPrice?"Not sure yet. I'll pick a usual price and tell you.":money(readPrice(),W.cur,W.bill)+(W.offer&&W.offer.price===readPrice()?`, for ${W.offer.what}`:""),2),row("Who pays",W.noWho?"I'll guess and tell you.":q("#v2-who").value.trim(),3),row("Where",W.noWhere?"Big cities in India":q("#v2-where").value.trim()+(W.other&&q("#v2-live").value.trim()?`. Buyers live in: ${q("#v2-live").value.trim()}`:""),4));
+  q("#v2-sum").replaceChildren(row("What you sell",q("#v2-text").value.trim(),1),row("Price",W.noPrice?"Not sure yet. I'll pick a usual price and tell you.":money(readPrice(),W.cur,W.bill)+(W.offer&&W.offer.price===readPrice()?`, for ${low1(W.offer.what)}`:""),2),row("Who pays",W.noWho?"I'll guess and tell you.":q("#v2-who").value.trim(),3),row("Where",W.noWhere?"Big cities in India":q("#v2-where").value.trim()+(W.other&&q("#v2-live").value.trim()?`. Buyers live in: ${q("#v2-live").value.trim()}`:""),4));
   const cc=cityClash();if(cc)say(q("#v2-msg"),cc);
-  const pro=isPro();q("#v2-plan").replaceChildren(pro?"Full check: about 6 minutes, and about ₹60 of AI. ":"Quick check: about 3 minutes, but less sure. ",link(pro?"Do a quick check":"Do the full check",()=>{setPlan(pro?"lite":"pro");summary()}))}
+  const pro=isPro();q("#v2-plan").replaceChildren(pro?"Full check: about 6 minutes, and about ₹80 of AI. ":"Quick check: about 3 minutes, but less sure. ",link(pro?"Do a quick check":"Do the full check",()=>{setPlan(pro?"lite":"pro");summary()}))}
 ["#v2-text","#v2-price","#v2-who","#v2-where","#v2-live"].forEach(s=>q(s).addEventListener("input",()=>{say(q("#v2-msg"),"");if(s==="#v2-price"){W.noPrice=false;if(W.offer&&W.offer.price!==readPrice()){W.offer=null;offers()}}if(s==="#v2-who")W.noWho=false;if(s==="#v2-where")W.noWhere=false;stuck();draft()}));
 const stuck=()=>{q("#v2-fill").parentElement.hidden=!!q("#v2-text").value.trim()}; // never overwrite someone's own words
 q("#v2-fill").onclick=()=>{q("#v2-text").value=EXAMPLE;say(q("#v2-msg"),"");stuck();draft();q("#v2-text").focus()};
@@ -3300,10 +3301,9 @@ Reply with only JSON: {"price":0,"bill":"","aud":"","buyer":"","reach":"","why":
   if(!v.profile)v.profile=guessProfile(v);if(!v.channel)v.channel=guessChannel({...v,chan:v.chan||text});
   A.push(["Kind of purchase",PROFILES[v.profile]?.label||v.profile]);
   if(v.reach!=="outbound")A.push(["Where they see it",CHANNELS[v.channel]?.label||v.channel]);
-  const T=BAR_TYP[v.profile]||BAR_TYP.considered;v.bar=midOf(T);v.decision="Launch at this price";
-  A.push(["Your goal",`${Math.round(v.bar*10)} buyers in every 1,000 people. That's the middle of what's usual for this kind of product`]);
+  const T=BAR_TYP[v.profile]||BAR_TYP.considered;v.bar=T[1];v.decision="Launch at this price";
+  A.push(["Your goal",`${Math.round(v.bar*10)} buyers in every 1,000 people. That's the top of what's usual for this kind of product`]);
   return A}
-const midOf=T=>Math.round((T[0]+T[1])*5)/10;
 const fmtCur=v=>(v.cur||"₹")+Math.round(num(v.price,0)).toLocaleString("en-IN")+(v.bill==="year"?" a year":v.bill==="one-time"?" one time":" a month");
 /* the answers win over the text, so the pitch never sells a different offer or city than the one being tested */
 function confirmed(ov){const L=[];if(ov.price>0)L.push(`Price being tested: ${ov.cur||"₹"}${ov.price} ${billWord[ov.bill]||""}${ov.offer?`, for: ${ov.offer}`:""}.`);if(ov.aud)L.push(`Who pays: ${ov.aud}.`);if(ov.region)L.push(`Sold in: ${ov.region}.`);if(ov.live)L.push(`The people who pay live in: ${ov.live}.`);
@@ -3382,7 +3382,7 @@ function fixes(){let L=[];try{const all=wiSingles(),b=WI.base1,d=wiDefaults();
   return L}
 function renderAnswer(){
   if(!S.agents.length){start();return}
-  const R=robust(),V=verdictCalc(),T=BAR_TYP[profKey()]||BAR_TYP.considered,goal=(S.lock?.bar||S.brief.bar||midOf(T))*10;
+  const R=robust(),V=verdictCalc(),T=BAR_TYP[profKey()]||BAR_TYP.considered,goal=(S.lock?.bar||S.brief.bar||T[1])*10;
   const la=per(),v=la.v*1000,lo=la.lo*1000,hi=la.hi*1000,p=V?V.p:v>=goal?.6:0;
   const[word,col]=p>=.75?["Yes, most likely","var(--buy)"]:p>=.5?["Probably yes","var(--buy)"]:p>=.25?["Maybe","var(--consider)"]:["Not yet","var(--reject)"];
   const lit=Math.min(100,Math.round(v/10)),g=Math.min(100,Math.round(goal/10));
@@ -3392,7 +3392,7 @@ function renderAnswer(){
     E("div",{class:"v2-word",style:"color:"+col},E("i"),E("span",{text:word})),
     E("h1",{text:`${v>=1?"About "+n1(v):"Fewer than 1"} in every 1,000 people would buy ${name}`}),
     E("p",{text:`${v>=goal?`That beats your goal of ${n1(goal)}.`:`Your goal is ${n1(goal)}.`} The real number could be anywhere from ${inK(lo)} to ${n1(Math.max(1,hi))}.`}),
-    V2.example?"":E("p",{class:"v2-small",text:`Tested: ${fmtP(S.brief.price)} ${billWord[S.brief.bill]||""}${V2.ov?.offer&&V2.ov.price===S.brief.price?" for "+V2.ov.offer:""}. Who pays: ${String(S.brief.aud||"").replace(/\.$/,"")}. Sold in: ${S.brief.region}.${S.brief.live?` Buyers live in: ${S.brief.live}.`:""}`}),
+    V2.example?"":E("p",{class:"v2-small",text:`Tested: ${fmtP(S.brief.price)} ${billWord[S.brief.bill]||""}${V2.ov?.offer&&V2.ov.price===S.brief.price?" for "+low1(V2.ov.offer):""}. Who pays: ${String(S.brief.aud||"").replace(/\.$/,"")}. Sold in: ${S.brief.region}.${S.brief.live?` Buyers live in: ${S.brief.live}.`:""}`}),
     V2.prev!=null?E("p",{class:"v2-note"},E("span",null,E("b",{text:Math.round(v)===Math.round(V2.prev)?"No real change. ":v>V2.prev?"Better. ":"Worse. "}),`Before your change it was ${inK(V2.prev)}. Now it's ${inK(v)}.`)):"",
     V2.noReport?E("div",{class:"v2-note"},E("p",{text:"The numbers are ready, but the written part didn't come through."}),btn("Write it now",()=>runStages(LAST))):"",
     E("div",{class:"v2-people",role:"img","aria-label":`${n1(v)} of 1,000 people would buy. The goal is ${n1(goal)}.`},...Array.from({length:100},(_,i)=>E("i",{class:i<lit?"y":i<g?"g":null}))),
@@ -3428,7 +3428,7 @@ function changeBox(){const w=V2.open.split(":")[1],B=S.brief,bar=S.lock?.bar||B.
     if(changeKind(c).kind==="none"){say(m,"That's the same as before. Change it, then check again.");return}rerun(c)};
   const form=E("form",{class:"v2-box",novalidate:true},w==="proof"?E("b",{text:CH[w][1]}):E("label",{class:"l",for:"v2-c",text:CH[w][1]+(w==="price"||w==="cost"?` (${S.brief.cur}, ${billWord[B.bill]||"every month"})`:"")}),f,m,
     E("div",{class:"v2-go"},E("button",{class:"v2-btn primary",type:"submit"},"Check again"),link("Change something else",()=>{V2.open="change";renderNow()})),
-    w==="cost"?E("p",{class:"v2-help",text:"Everything you spend to serve one customer: making it, delivering it, people's time. A rough number is fine. I use it to find the price that leaves you the most money."}):"",E("p",{class:"v2-small",text:w==="who"||w==="where"?"New people need a new crowd: about 6 minutes, and about ₹60 of AI.":w==="pitch"?"The same people read your new words: about 2 minutes, and about ₹6 of AI.":"Free, and takes a second."}));
+    w==="cost"?E("p",{class:"v2-help",text:"Everything you spend to serve one customer: making it, delivering it, people's time. A rough number is fine. I use it to find the price that leaves you the most money."}):"",E("p",{class:"v2-small",text:w==="who"||w==="where"?"New people need a new crowd: about 6 minutes, and about ₹80 of AI.":w==="pitch"?"The same people read your new words: about 2 minutes, and about ₹6 of AI.":"Free, and takes a second."}));
   form.onsubmit=e=>{e.preventDefault();go()};return form}
 function askBox(){const input=E("input",{id:"v2-q",placeholder:"Would a free first week help?","aria-label":"Your question",autocomplete:"off"}),m=E("p",{class:"v2-msg",role:"alert",hidden:true});
   const ask=async t=>{t=String(t||"").trim();if(!t){say(m,"Type a question first.");return}if(S.asking){say(m,"Still answering the last one.");return}if(needCode(()=>{show("v2-res");ask(t)}))return;const p=askRun(t);renderNow();await p;renderNow();save()};

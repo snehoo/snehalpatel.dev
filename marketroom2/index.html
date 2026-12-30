@@ -1989,6 +1989,7 @@ Reply with only JSON: {"posts":[{"by":"p3","text":"...","tag":"2 to 4 word reaso
     roundExposure();S.snapshots.push(snapshot());renderStage();renderPersonas();if(!$("#t-insights").hidden)renderInsights();
     const s2=S.snapshots[S.snapshots.length-1].stats;log(`└ end of round ${r}: buy ${pct(s2.b)} · consider ${pct(s2.c)} · reject ${pct(s2.r)} · reached ${pct(s2.aware)}`);
   }
+  replayNumbers(); // a finished run is counted exactly the way a reopened one is, so the answer never shifts by itself
   log("simulation complete","ok");renderAll();
 }
 async function genReport(){

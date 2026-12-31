@@ -57,7 +57,7 @@ window.TRADES = [
     keep: "Rates, discount and margin."
   },
   {
-    key: "food", name: "Restaurants and catering", person: "a restaurant owner",
+    key: "food", name: "Food and catering", person: "a restaurant owner",
     pain: "Party enquiry comes on weekend and our reply goes late.",
     jobs: [
       { title: "Party quotations",

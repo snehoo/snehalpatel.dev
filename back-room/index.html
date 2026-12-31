@@ -12,10 +12,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="scrollcraft.css">
-<link rel="stylesheet" href="room.css?v=2">
+<link rel="stylesheet" href="room.css?v=3">
 </head>
 <body>
-<a class="skip" href="#website">Skip to the first room</a>
+<a class="skip" href="#trades">Skip to the first room</a>
 
 <div class="chrome">
   <button class="shut" id="shut" type="button" aria-label="Close" hidden><span>Close</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
@@ -23,9 +23,9 @@
 </div>
 <nav class="rooms" id="rooms" aria-label="Rooms" hidden>
   <a href="#hello">Front door</a>
+  <a href="#trades">Your business</a>
   <a href="#website">Websites</a>
   <a href="#job">Boring jobs</a>
-  <a href="#trades">Your business</a>
   <a href="#house">Floor plans</a>
   <a href="#shorts">Short videos</a>
   <a href="#film">Long films</a>
@@ -47,6 +47,29 @@
     </div>
     <canvas class="hello__owner" data-cast="owner" data-mood="before" width="1080" height="912" role="img" aria-label="Ink drawing of a shop owner at a desk, buried in paper"></canvas>
     <div class="papers papers--near" data-depth="46" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="trades" class="room trades" data-room="Your business" data-sc-act="flow">
+  <svg class="wire" data-wire="~ .faces; .trade" data-wire-m="~ .faces; .trade" aria-hidden="true"></svg>
+  <div class="trades__in">
+    <h2>Which one is you?</h2>
+    <div class="faces" id="faces" role="tablist" aria-label="Pick your business"></div>
+    <div class="trade" id="trade">
+      <div class="trade__who">
+        <p class="bubble" id="tPain"></p>
+        <canvas id="tCast" width="900" height="900" role="img" aria-label=""></canvas>
+      </div>
+      <div class="trade__what" role="tabpanel" id="tPanel" aria-live="polite">
+        <div class="flip" role="group" aria-label="Show the job today or with AI">
+          <button type="button" data-mood="before" aria-pressed="true">Today</button>
+          <button type="button" data-mood="after" aria-pressed="false">With a helper</button>
+        </div>
+        <ul class="jobs" id="tJobs"></ul>
+        <p class="keep"><b>You still decide:</b> <span id="tKeep"></span></p>
+      </div>
+    </div>
+    <p class="trades__foot">Not on the wall? Any job that eats your day can go on it. The software you already use stays.</p>
   </div>
 </section>
 
@@ -104,29 +127,6 @@
       </li>
     </ol>
     <p class="job__end" id="jobEnd">You did one thing. You said yes.</p>
-  </div>
-</section>
-
-<section id="trades" class="room trades" data-room="Your business" data-sc-act="flow">
-  <svg class="wire" data-wire="~ .faces; .trade" data-wire-m="~ .faces; .trade" aria-hidden="true"></svg>
-  <div class="trades__in">
-    <h2>Which one is you?</h2>
-    <div class="faces" id="faces" role="tablist" aria-label="Pick your business"></div>
-    <div class="trade" id="trade">
-      <div class="trade__who">
-        <p class="bubble" id="tPain"></p>
-        <canvas id="tCast" width="900" height="900" role="img" aria-label=""></canvas>
-      </div>
-      <div class="trade__what" role="tabpanel" id="tPanel" aria-live="polite">
-        <div class="flip" role="group" aria-label="Show the job today or with AI">
-          <button type="button" data-mood="before" aria-pressed="true">Today</button>
-          <button type="button" data-mood="after" aria-pressed="false">With a helper</button>
-        </div>
-        <ul class="jobs" id="tJobs"></ul>
-        <p class="keep"><b>You still decide:</b> <span id="tKeep"></span></p>
-      </div>
-    </div>
-    <p class="trades__foot">Not on the wall? Any job that eats your day can go on it. The software you already use stays.</p>
   </div>
 </section>
 
@@ -257,8 +257,8 @@
 
 <script src="js/ink.js"></script>
 <script src="js/cast.js"></script>
-<script src="js/trades.js"></script>
+<script src="js/trades.js?v=3"></script>
 <script src="scrollcraft.js"></script>
-<script src="js/room.js?v=2"></script>
+<script src="js/room.js?v=3"></script>
 </body>
 </html>

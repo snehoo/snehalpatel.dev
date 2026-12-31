@@ -241,7 +241,14 @@
       ul.append(li);
     });
   }
+  // A small hand taps Clinics a few times, so people see the wall is not just a picture. Gone for good after the first pick.
+  const hintOn = faces.children[T.findIndex(t => t.key === 'clinic')]; let hinting = 0;
+  if (hintOn) {
+    hintOn.insertAdjacentHTML('beforeend', '<svg class="tap" viewBox="0 0 80 100" aria-hidden="true"><path d="M28 96 C14 80 8 66 6 56 C5 48 13 46 17 53 L24 64 L24 14 C24 4 38 4 38 14 L38 42 C46 38 72 42 72 56 C72 76 66 86 62 96 Z" fill="#fff" stroke="#16140f" stroke-width="6" stroke-linejoin="round"/></svg>');
+    new IntersectionObserver(([e], io) => { if (hinting < 0) return io.disconnect(); clearTimeout(hinting); hinting = 0; if (e.isIntersecting) hinting = setTimeout(() => hintOn.classList.add('hint'), 1400); else hintOn.classList.remove('hint'); }, { threshold: .9 }).observe(hintOn);
+  }
   function pick(i) {
+    clearTimeout(hinting); hinting = -1; if (hintOn) hintOn.classList.remove('hint');
     tr = i; open = 0; showTrade();
     if (small.matches) faces.scrollTo({ left: faces.children[i].offsetLeft - vw / 2 + 41, behavior: calm ? 'auto' : 'smooth' });
   }

@@ -355,3 +355,11 @@ canvas{display:block}
 
 @media (min-width:901px){.trade{margin-top:68px}.trades__foot{margin-top:84px}.film__cv{margin-top:72px}.film__cv+.reels{margin-top:72px}.week__in{row-gap:72px}.cols{margin-top:84px;row-gap:88px}}
 @media (max-width:900px){.trades__foot{margin-top:60px}.list__key+.cols{margin-top:64px}.cols{row-gap:64px}.week__in{row-gap:64px}.film__cv{margin-top:56px}.film__cv+.reels{margin-top:56px}}
+
+/* the hand that taps Clinics until someone picks a face */
+.tap{position:absolute;z-index:2;left:50%;top:46%;width:clamp(26px,38%,38px);opacity:0;pointer-events:none}
+.hint .tap{animation:tap 4.2s 4 both ease-in-out}
+.hint canvas{animation:tapped 4.2s 4 both ease-in-out}
+@keyframes tap{0%,100%{opacity:0;transform:translate(14px,22px)}16%,30%{opacity:1;transform:none}23%,39%{opacity:1;transform:translateY(5px) scale(.92)}48%,58%{opacity:1;transform:none}72%{opacity:0;transform:translate(8px,14px)}}
+@keyframes tapped{0%,18%,30%,46%,100%{transform:none}23%,39%{transform:scale(.93)}}
+@media (prefers-reduced-motion:reduce){.hint .tap{animation:none;opacity:1}.hint canvas{animation:none}}

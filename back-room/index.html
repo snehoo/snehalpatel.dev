@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Back Room</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Websites, helpers that do boring office work, floor plans you can walk into, short videos, films and a week of posts. See what is possible for your business.">
+<meta name="theme-color" content="#0C0F21">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230C0F21'/><path d='M6 22C10 8 14 26 18 14s6 2 8-4' fill='none' stroke='%23ffd21f' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+15&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<a class="skip" href="#website">Skip to the first room</a>
+
+<div class="chrome">
+  <button class="shut" id="shut" type="button" aria-label="Close" hidden><span>Close</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg></button>
+<button class="rooms-btn" id="roomsBtn" type="button" aria-expanded="false" aria-controls="rooms"><span class="rooms-btn__dot" aria-hidden="true"></span><span id="roomsNow">The Back Room</span></button>
+</div>
+<nav class="rooms" id="rooms" aria-label="Rooms" hidden>
+  <a href="#hello">Front door</a>
+  <a href="#website">Websites</a>
+  <a href="#job">Boring jobs</a>
+  <a href="#trades">Your business</a>
+  <a href="#house">Floor plans</a>
+  <a href="#shorts">Short videos</a>
+  <a href="#film">Long films</a>
+  <a href="#week">Posts</a>
+  <a href="#list">The whole list</a>
+  <a href="#tell">Where to start</a>
+</nav>
+
+<main>
+
+<section id="hello" class="room hello" data-room="The Back Room" data-sc-act="pin" data-sc-span="1.5">
+  <div data-sc-stage>
+    <div class="stars" aria-hidden="true"></div>
+    <svg class="wire" data-wire="M 51 80 C 47 70, 40 74, 42 83 S 54 90, 50 82 C 45 74, 24 78, 24 b60" data-wire-m="M 6 58 C 14 52, 20 58, 14 63 S 6 72, 6 80 L 6 b50" aria-hidden="true"></svg>
+    <div class="papers papers--far" data-depth="14" aria-hidden="true"></div>
+    <div class="hello__copy">
+      <h1>Hand over the boring part</h1>
+      <p>Every business has a job nobody likes doing. This is the back room, where that job gets done for you. Come in, look around.</p>
+    </div>
+    <canvas class="hello__owner" data-cast="owner" data-mood="before" width="1080" height="912" role="img" aria-label="Ink drawing of a shop owner at a desk, buried in paper"></canvas>
+    <div class="papers papers--near" data-depth="46" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="website" class="room site" data-room="Websites" data-sc-act="scrub" data-sc-span="2.3" data-sc-clip-map="travel">
+  <div data-sc-stage>
+    <svg class="wire" data-wire="M 36.5 t130 L 36.5 b70 || M 2.5 t60 L 2.5 b60 || M 36.5 t130 L 36.5 38 C 36.5 60, 97.5 44, 97.5 66 L 97.5 b60" data-wire-m="~ 52%" aria-hidden="true"></svg>
+    <div class="site__copy">
+      <h2>Your tired website, made new</h2>
+      <ol class="steps" id="siteSteps">
+        <li><b>Send the old link.</b> Your name, your photos, your words.</li>
+        <li><b>The new front page comes first.</b> You see it before you decide.</li>
+        <li><b>You like it? It goes live.</b> You don't? You have lost nothing.</li>
+      </ol>
+    </div>
+    <figure class="browser">
+      <div class="browser__bar" aria-hidden="true"><i></i><i></i><i></i><span id="siteUrl">your-old-website</span></div>
+      <div class="browser__view">
+        <img class="browser__poster" src="clips/site-new.jpg" alt="A finished sample website: a clinic shopfront in morning light" loading="lazy">
+        <video data-sc-scrub data-sc-src="clips/site-new.mp4" data-sc-src-mobile="clips/site-new-m.mp4" muted playsinline aria-hidden="true" tabindex="-1"></video>
+        <div class="browser__old" id="oldSite"><canvas data-cast="cobweb" data-mood="before" width="1200" height="840" role="img" aria-label="Drawing of an old website covered in cobwebs"></canvas></div>
+        <div class="squeegee" id="squeegee" aria-hidden="true"></div>
+      </div>
+      <figcaption>A sample site. The clinic in it is made up.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="job" class="room job" data-room="Boring jobs" data-sc-act="pin" data-sc-span="2.9">
+  <div data-sc-stage>
+    <svg class="wire" data-wire="M 98 t70 C 98 28, 90 32, 60 32 S 2.5 28, 2.5 42 S 3 52, 10 52 L 94 52 C 99.5 52, 98 70, 98 b60" data-wire-m="M 97.5 t55 L 97.5 30 C 97.5 42, 96 44, 90 44 L 8 44 C 1.5 44, 2.5 50, 2.5 60 L 2.5 b55" aria-hidden="true"></svg>
+    <header class="job__head">
+      <h2>How a boring job disappears</h2>
+      <p>Take a quotation. Watch one go through.</p>
+    </header>
+    <ol class="line" id="stations">
+      <li class="st">
+        <div class="st__pic"><p class="msg">Hello, need 40 ball valves, 2 inch. Rate please?</p><p class="msg msg--late">Also 12 gate valves</p></div>
+        <h3>Someone asks</h3><p>An email, a form, a photo. It all lands in one place.</p>
+      </li>
+      <li class="st">
+        <div class="st__pic"><table class="quote"><caption>Quotation, sample</caption><tbody>
+          <tr><td>Ball valve 2 in</td><td>40</td><td>₹ 38,000</td></tr>
+          <tr><td>Gate valve 2 in</td><td>12</td><td>₹ 16,200</td></tr>
+          <tr class="quote__sum"><td>Total</td><td></td><td>₹ 54,200</td></tr>
+        </tbody></table></div>
+        <h3>AI does the typing</h3><p>It finds your rates and fills your own format. If it isn't sure, it says so.</p>
+      </li>
+      <li class="st st--you">
+        <div class="st__pic"><div class="yes"><span class="yes__btn">Looks right</span><svg class="yes__hand" viewBox="0 0 80 100" aria-hidden="true"><path d="M28 96 C14 80 8 66 6 56 C5 48 13 46 17 53 L24 64 L24 14 C24 4 38 4 38 14 L38 42 C46 38 72 42 72 56 C72 76 66 86 62 96 Z" fill="#fff" stroke="#16140f" stroke-width="5" stroke-linejoin="round"/></svg><span class="yes__ok">OK</span></div></div>
+        <h3>You say yes</h3><p>Change the price, add a line, or just tap. Nothing leaves without you.</p>
+      </li>
+      <li class="st">
+        <div class="st__pic"><svg class="plane" viewBox="0 0 120 90" aria-hidden="true"><path d="M6 42 L114 6 L78 84 L54 56 Z" fill="#fff" stroke="#16140f" stroke-width="5" stroke-linejoin="round"/><path d="M114 6 L54 56 L50 80 L64 66" fill="#ffd21f" stroke="#16140f" stroke-width="5" stroke-linejoin="round"/></svg><p class="msg msg--mine">Hello, just checking if the quotation reached you.</p></div>
+        <h3>It goes out, and follows up</h3><p>No reply in a few days? A polite reminder goes. You never have to remember.</p>
+      </li>
+    </ol>
+    <p class="job__end" id="jobEnd">You did one thing. You said yes.</p>
+  </div>
+</section>
+
+<section id="trades" class="room trades" data-room="Your business" data-sc-act="flow">
+  <svg class="wire" data-wire="~ .faces; .trade" data-wire-m="~ .faces; .trade" aria-hidden="true"></svg>
+  <div class="trades__in">
+    <h2>Which one is you?</h2>
+    <div class="faces" id="faces" role="tablist" aria-label="Pick your business"></div>
+    <div class="trade" id="trade">
+      <div class="trade__who">
+        <p class="bubble" id="tPain"></p>
+        <canvas id="tCast" width="900" height="900" role="img" aria-label=""></canvas>
+      </div>
+      <div class="trade__what" role="tabpanel" id="tPanel" aria-live="polite">
+        <div class="flip" role="group" aria-label="Show the job today or with AI">
+          <button type="button" data-mood="before" aria-pressed="true">Today</button>
+          <button type="button" data-mood="after" aria-pressed="false">With a helper</button>
+        </div>
+        <ul class="jobs" id="tJobs"></ul>
+        <p class="keep"><b>You still decide:</b> <span id="tKeep"></span></p>
+      </div>
+    </div>
+    <p class="trades__foot">Not on the wall? Any job that eats your day can go on it. The software you already use stays.</p>
+  </div>
+</section>
+
+<section id="house" class="room house" data-room="Floor plans" data-sc-act="pin" data-sc-span="4.6">
+  <div data-sc-stage>
+    <canvas id="houseCv" role="img" aria-label="A flat floor plan rises into a small furnished home, then the view walks in through the front door"></canvas>
+    <svg class="wire" data-wire="M 80 t80 C 80 16, 74 18, 70 26" data-wire-m="M 80 t60 C 80 14, 74 16, 70 22" data-wire-gone aria-hidden="true"></svg>
+    <svg class="wire" data-wire="M 50 84 L 50 b20" data-wire-m="M 80 84 L 80 b20" data-wire-late aria-hidden="true"></svg>
+    <div class="house__copy">
+      <h2 data-sc-cue="0 0.2 0 0.25">Start with a floor plan</h2>
+      <p class="tagline" data-sc-cue="0.22 0.44 0.25 0.25">The walls stand up</p>
+      <p class="tagline" data-sc-cue="0.46 0.62 0.25 0.25">The furniture moves in</p>
+      <p class="tagline" data-sc-cue="0.64 0.88 0.2 0.25">Your buyer walks in, before the flat is built</p>
+      <p class="tagline" data-sc-cue="0.88 1.6 0.07 0.1">For builders, brokers and interior designers</p>
+    </div>
+    <p class="house__note">Sample home from a made-up plan. Artist's impression.</p>
+  </div>
+</section>
+
+<section id="shorts" class="room shorts" data-room="Short videos" data-sc-act="pin" data-sc-span="3.4">
+  <div data-sc-stage>
+    <svg class="wire" data-wire="M 39.5 t110 L 39.5 42 C 39.5 62, 75.5 48, 75.5 68 L 75.5 b70 || M 39.5 t110 L 39.5 b70 || M 75.5 t110 L 75.5 40 C 75.5 60, 39.5 46, 39.5 66 L 39.5 b70" data-wire-m="~ 52%" aria-hidden="true"></svg>
+    <div class="shorts__copy">
+      <h2>One story, any look</h2>
+      <p>You bring the story, it comes back as a short video. Flick through a few looks.</p>
+      <div class="look" aria-live="polite"><h3 id="lookName"></h3><p id="lookFor"></p></div>
+    </div>
+    <div class="dex" id="dex"><div class="dex__spin" id="dexSpin"></div><div class="dex__base" aria-hidden="true"><i></i><i></i></div></div>
+    <ul class="tabs" id="dexTabs" aria-label="Video looks"></ul>
+  </div>
+</section>
+
+<section id="film" class="room film" data-room="Long films" data-sc-act="flow">
+  <svg class="wire" data-wire="~ .film__head; .film__cv" data-wire-m="~ .film__head; .film__cv" aria-hidden="true"></svg>
+  <div class="film__in">
+    <div class="film__head">
+      <h2>Or a long one, for the sofa</h2>
+      <p>One long film also gives you a pile of shorts. Same story, cut up.</p>
+    </div>
+    <canvas class="film__cv" id="filmCv" width="1600" height="640" role="img" aria-label="A wide film that splits into five upright short videos"></canvas>
+    <div class="reels" id="reels" role="group" aria-label="Pick a film"></div>
+  </div>
+</section>
+
+<section id="week" class="room week" data-room="Posts" data-sc-act="flow">
+  <svg class="wire" data-wire="~ .note; .days" data-wire-m="~ .week__head; .note; .days" aria-hidden="true"></svg>
+  <div class="week__in">
+    <div class="week__head">
+      <h2>A week of posts from one voice note</h2>
+      <p>Talk for a minute, like you talk to a friend. A helper writes your week for X and LinkedIn, in your words.</p>
+    </div>
+    <div class="note" id="note">
+      <button type="button" id="noteBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 L20 12 L7 20 Z" fill="currentColor"/></svg><span>Use this voice note</span></button>
+      <div class="note__wave" id="wave" aria-hidden="true"></div>
+      <p>“A client asked me today why good plywood costs more. So I cut two pieces and showed them.”</p>
+    </div>
+    <ol class="days" id="days"></ol>
+    <p class="week__foot"><span id="weekSay">Nothing goes out until you press yes.</span> <small>Sample posts, for a made-up interior designer.</small></p>
+  </div>
+</section>
+
+<section id="list" class="room list" data-room="The whole list" data-sc-act="flow">
+  <svg class="wire" data-wire="~ .list__key; .cols>:nth-child(3)" data-wire-m="~ .list__key; .cols>:nth-child(2); .cols>:nth-child(4)" aria-hidden="true"></svg>
+  <div class="list__in">
+    <h2>Everything that is possible</h2>
+    <p class="list__key">Pick one thing. Start small. Names in <span class="k k--now">yellow</span> are already built. The rest is made to fit how you work.</p>
+    <div class="cols">
+      <div><h3>Get found</h3><ul>
+        <li>A new website</li>
+        <li>A reply to every Google review <a href="https://reviewsaathi.com" target="_blank" rel="noopener">ReviewSaathi</a></li>
+        <li>Blog posts that show up in search and in AI answers</li>
+        <li>Your customers' kind words, tidied up, with their permission</li>
+      </ul></div>
+      <div><h3>Stop typing</h3><ul>
+        <li>Quotations and estimates</li>
+        <li>Orders and bills into your sheet</li>
+        <li>Shipment, trip and visa papers</li>
+        <li>A short report for you every night</li>
+      </ul></div>
+      <div><h3>Stop forgetting</h3><ul>
+        <li>Payment reminders</li>
+        <li>Follow-ups on every enquiry</li>
+        <li>Salon bookings, and regulars who stopped coming <b>Rebound</b></li>
+        <li>Hospital feedback, and complaints till they are closed <a href="https://careloop.app" target="_blank" rel="noopener">CareLoop</a></li>
+        <li>An alert when a competitor changes a price online</li>
+      </ul></div>
+      <div><h3>Stop repeating</h3><ul>
+        <li>Answers to the ten questions everyone asks</li>
+        <li>Instagram replies, kept ready for you to send</li>
+        <li>A helper that knows your business, for your staff</li>
+        <li>Custom GPTs and Claude skills</li>
+      </ul></div>
+      <div><h3>Show it off</h3><ul>
+        <li>A floor plan people can walk into</li>
+        <li>Short videos, in a look that suits you</li>
+        <li>Long films, and shorts cut from them</li>
+        <li>A launch video for your product</li>
+      </ul></div>
+      <div><h3>Keep posting</h3><ul>
+        <li>X replies and posts in your voice</li>
+        <li>A LinkedIn page that looks like you today</li>
+        <li>A LinkedIn post lined up for every day</li>
+        <li>Covers, highlights and post designs</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="tell" class="room tell" data-room="Where to start" data-sc-act="flow">
+  <svg class="wire" data-wire="M 82 t90 L 82 50 C 82 66, SX 58, SX SY" data-wire-m="~ h2:R | L 97.5 58 C 97.5 76, SX 62, SX SY" aria-hidden="true"></svg>
+  <div class="tell__in">
+    <h2>Which job would you hand over first?</h2>
+    <p class="tell__ask" id="tellAsk">Tell the person who showed you this page. One line is enough.</p>
+    <form id="tellForm" hidden>
+      <label for="tellJob">Say it like you would say it to a friend</label>
+      <div class="tell__row">
+        <input id="tellJob" name="job" type="text" maxlength="300" autocomplete="off" placeholder="Every night I...">
+        <button type="submit">Send it</button>
+      </div>
+    </form>
+    <div class="tell__sign">
+      <canvas data-cast="chai" data-mood="after" width="1300" height="760" role="img" aria-label="Ink drawing of two people talking over chai"></canvas>
+      <svg class="sign" id="sign" viewBox="0 0 560 200" role="img" aria-label="The line writes the word done"></svg>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="js/ink.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/trades.js"></script>
+<script src="scrollcraft.js"></script>
+<script src="js/room.js"></script>
+</body>
+</html>

@@ -20,3 +20,7 @@
   X-Robots-Tag: noindex, nofollow
 /marketroom2/*
   X-Robots-Tag: noindex, nofollow
+/index-old-2
+  X-Robots-Tag: noindex, nofollow
+/index-old-2.html
+  X-Robots-Tag: noindex, nofollow

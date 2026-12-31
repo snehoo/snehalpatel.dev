@@ -192,11 +192,22 @@
 
   /* ---------- 3 the boring job ---------- */
   const st = $$('.st'), jobEnd = $('#jobEnd');
-  function job() {
-    const s = P.job; if (!s.seen) return;
-    const at = s.p < .04 && s.enter < .7 ? -1 : s.p < .22 ? 0 : s.p < .45 ? 1 : s.p < .67 ? 2 : 3;
+  // Plays by itself once it is on screen, so it never waits on a scroll. Scrolling on hurries it along, but every
+  // step still gets its turn. Scrolling back rewinds it. Step 4 is the closing line.
+  const DWELL = small.matches ? [2600, 3000, 2600, 1900] : [1700, 2100, 1900, 1700], QUICK = 420;
+  let step = -1, since = 0, lastWant = -1;
+  function job(now) {
+    const s = P.job; if (!s.seen) { if (s.r.top > 0) step = lastWant = -1; return; }
+    const want = s.enter < .7 ? -1 : s.p < .14 ? 0 : s.p < .3 ? 1 : s.p < .46 ? 2 : s.p < .62 ? 3 : 4, was = step, gone = now - since;
+    if (want < 0) step = -1;
+    else if (step < 0) step = 0;
+    else if (want < lastWant) step = Math.min(step, want);
+    else if (step < 4 && gone > (want > step ? QUICK : DWELL[step])) step++;
+    lastWant = want;
+    if (step === was) return;
+    since = now; const at = Math.min(step, 3);
     st.forEach((e, i) => { e.classList.toggle('on', small.matches ? i === at : i <= at); e.classList.toggle('past', i < at); });
-    jobEnd.classList.toggle('on', s.p > .82);
+    jobEnd.classList.toggle('on', step > 3);
   }
 
   /* ---------- 4 trades ---------- */
@@ -414,7 +425,7 @@
     layWires(); laySheets(); if (H) H.resize();
   }
   function frame(now) {
-    if (!document.hidden) { for (const r of rooms) P[r.id] = progress(r); drawWires(); hello(now); site(); job(); house(); rolodex(); film(); tell(); whereAmI(); }
+    if (!document.hidden) { for (const r of rooms) P[r.id] = progress(r); drawWires(); hello(now); site(); job(now); house(); rolodex(); film(); tell(); whereAmI(); }
     requestAnimationFrame(frame);
   }
   if (!small.matches) $('[data-sc-src-mobile]').removeAttribute('data-sc-src-mobile'); else { const v = $('[data-sc-src-mobile]'); v.dataset.scSrc = v.dataset.scSrcMobile; $('.browser__poster').src = 'clips/site-new-m.jpg'; }

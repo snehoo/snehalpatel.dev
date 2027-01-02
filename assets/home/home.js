@@ -4,8 +4,8 @@
   if (calm) $('#stage').classList.add('is-open');
   const stage = $('#stage'), me = $('#me'), door = $('#door'), cord = $('#cord'), hero = $('.hero');
 
-  // five jobs floating round him, most telling first: a small screen shows as many as have room
-  const JOBS = [['quote', 'Quote ready'], ['chat', 'Reply sent'], ['house', 'Plan in 3D'], ['video', 'Video made'], ['site', 'Site made new']];
+  // four jobs round him
+  const JOBS = [['quote', 'Quote ready'], ['chat', 'Reply sent'], ['house', 'Plan in 3D'], ['video', 'Video made']];
   const icos = JOBS.map(([k, t], i) => {
     const e = document.createElement('div'), cv = document.createElement('canvas'), b = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--n', i);
     cv.width = cv.height = 300; cv.dataset.s = k; cv.dataset.in = .8; b.textContent = t; e.append(cv, b); stage.append(e); return { k, e, cv, b };
@@ -20,7 +20,25 @@
 
   // the line
   const [c0, c1] = cord.children; let len = 0, k = calm ? 1 : 0;
+  // Phones and tablets: size everything once per screen width. Browsers hide their bars as you scroll, which changes
+  // the height; if the layout followed that, he, the door and the icons would all jump about.
+  const stacked = matchMedia('(max-width:900px),(max-width:1100px) and (orientation:portrait)'), touch = matchMedia('(pointer:coarse)'); let lockW = 0, row = null;
+  function size() {
+    const fixed = stacked.matches || touch.matches, root = document.documentElement;
+    if (fixed && lockW === innerWidth) return false;
+    lockW = fixed ? innerWidth : 0; fixed ? root.style.setProperty('--vh', innerHeight / 100 + 'px') : root.style.removeProperty('--vh');
+    me.style.height = door.style.height = door.style.right = ''; row = null;
+    if (!stacked.matches) return true;
+    // a clear strip for the icons between the button and his head; he and the door take what is left
+    const o = stage.getBoundingClientRect(), H = o.height, W = o.width, top = $('.hero__act .btn').getBoundingClientRect().bottom - o.top, big = W > 560, s = big ? Math.min(104, W * .125) : Math.max(50, Math.min(66, W * .165)), lh = icos[0].b.offsetHeight;
+    const need = s * .9 + lh, from = top + (big ? 22 : 12), to = from + need + (big ? 16 : 10), sign = $('.door__sign').offsetHeight + (big ? 44 : 16), foot = parseFloat(getComputedStyle(me).bottom), sill = parseFloat(getComputedStyle(door).bottom);
+    me.style.height = Math.min(me.offsetHeight, H - foot - to) + 'px'; door.style.height = Math.min(door.offsetHeight, H - sill - sign - to) + 'px';
+    door.style.right = Math.max(parseFloat(getComputedStyle(door).right), $('.door__sign').offsetWidth / 2 + 12 - door.offsetWidth / 2) + 'px'; // the sign is wider than a small door
+    const head = Math.min(H - foot - me.offsetHeight, H - sill - door.offsetHeight - sign); row = { s, y: from + Math.max(0, (head - (big ? 16 : 10) - from - need) / 2) };
+    return true;
+  }
   function lay() {
+    if (!size() && len) return;
     const o = stage.getBoundingClientRect(), m = me.getBoundingClientRect(), d = door.getBoundingClientRect(), W = o.width;
     const x0 = m.left - o.left + m.width * .8, y0 = m.bottom - o.top - m.height * .02, x1 = d.left - o.left + d.width * .44, y1 = d.bottom - o.top - d.height * .03;
     const g = x1 - x0, low = Math.min(o.height - 16, y0 + o.height * .05), r = Math.min(30, g * .16), cx = x0 + g * .46;
@@ -40,23 +58,28 @@
     for (const [a, b, c, d] of [[.12, 0, .8, .32], [0, .28, 1, .64], [.12, .6, .82, .88], [0, .85, .92, 1]]) no.push(box(m.l + mw * a, m.t + mh * b, m.l + mw * c, m.t + mh * d));
     const d = rel(door.getBoundingClientRect()), dh = d.b - d.t; no.push(box(d.l, d.t - dh * .03, d.r, d.b + dh * .1), rel($('.door__sign').getBoundingClientRect()));
     for (let i = 0; i <= len; i += 14) { const q = c1.getPointAtLength(i); no.push(box(q.x - 9, q.y - 9, q.x + 9, q.y + 9)); }
-    const small = W <= 560, pad = small ? 6 : 18, gap = (m.r + d.l) / 2, low = H * .84, N = small ? 4 : 5;
-    const want = { quote: [m.l - 40, m.t - 10], chat: [d.r, d.t - dh * .3], house: [gap, m.t + mh * .3], video: [m.l - 50, m.t + mh * .4], site: [W * .14, H * .88] };
-    const lw = icos.map(f => f.b.offsetWidth), lh = icos[0].b.offsetHeight; let best = null;
-    for (let s = Math.min(150, Math.max(small ? 78 : 112, W * .1)); s >= (small ? 46 : 84); s *= .94) {
-      const put = [];
-      icos.forEach((f, i) => {
-        const w = Math.max(s, lw[i]), h = s * .9 + lh, [wx, wy] = want[f.k]; let win = null, min = 1e9; if (put.length >= N) return;
-        for (let y = 14; y <= H - h - 14; y += 8) for (let x = 12; x <= W - w - 12; x += 8) {
-          let c = Math.hypot(x + w / 2 - wx, y + h / 2 - wy); if (c >= min) continue;
-          for (const q of put) c += Math.max(0, s * 1.7 - Math.hypot(x + w / 2 - (q.b.l + q.b.r) / 2, y + h / 2 - (q.b.t + q.b.b) / 2)) * 1.4; if (c >= min) continue;
-          const b = box(x, y, x + w, y + h); if (no.some(n => hit(b, n, pad)) || put.some(n => hit(b, n.b, small ? 4 : 10))) continue;
-          min = c; win = { f, b };
-        }
-        if (win) put.push(win);
-      });
-      if (!best || put.length > best.put.length) best = { s, put };
-      if (put.length === N) break;
+    const small = W <= 560, pad = 13, gap = (m.r + d.l) / 2, low = H * .84, lw = icos.map(f => f.b.offsetWidth), lh = icos[0].b.offsetHeight; let best = null;
+    if (row) { // one even row, always all four
+      const edge = small ? 14 : W * .07, cell = (W - edge * 2) / icos.length;
+      best = { s: row.s, put: icos.map((f, i) => { const w = Math.max(row.s, lw[i]), x = edge + cell * (i + .5) - w / 2; return { f, b: box(x, row.y, x + w, row.y + row.s * .9 + lh) }; }) };
+    } else {
+      // two on each side of him: level with his head, and lower down
+      const want = { quote: [m.l - 30, m.t + mh * .03], chat: [gap, m.t + mh * .03], house: [gap, m.t + mh * .62], video: [m.l - 70, m.t + mh * .5] };
+      for (let s = Math.min(126, Math.max(96, W * .08)); s >= 64; s *= .95) {
+        const put = [];
+        icos.forEach((f, i) => {
+          const w = Math.max(s, lw[i]), h = s * .9 + lh, [wx, wy] = want[f.k]; let win = null, min = 1e9;
+          for (let y = 14; y <= H - h - 14; y += 6) for (let x = 12; x <= W - w - 12; x += 6) {
+            const c = Math.hypot((x + w / 2 - wx) * 1.5, y + h / 2 - wy); if (c >= min) continue;
+            const b = box(x, y, x + w, y + h); if (no.some(n => hit(b, n, pad)) || put.some(n => hit(b, n.b, 14))) continue;
+            min = c; win = { f, b, c };
+          }
+          if (win) put.push(win);
+        });
+        const far = Math.max(...put.map(q => q.c)); if (put.length === icos.length && (!best || far < best.far - 40)) best = { s, put, far };
+        if (best && best.far < 130) break;
+      }
+      best = best || { s: 64, put: [] };
     }
     for (const f of icos) { const w = best.put.find(q => q.f === f); f.e.classList.toggle('off', !w); if (w) Object.assign(f.e.style, { left: w.b.l + 'px', top: w.b.t + 'px', width: w.b.r - w.b.l + 'px' }); f.cv.style.width = best.s + 'px'; f.cv.style.marginBottom = -best.s * .1 + 'px'; }
 
@@ -91,5 +114,5 @@
   }
   requestAnimationFrame(tick);
   new IntersectionObserver(([e]) => { tag.classList.toggle('on', !e.isIntersecting); tag.tabIndex = e.isIntersecting ? -1 : 0; }, { rootMargin: '-30% 0px 0px' }).observe(hero);
-  new ResizeObserver(lay).observe(stage); me.complete ? lay() : me.addEventListener('load', lay); document.fonts.ready.then(lay);
+  new ResizeObserver(lay).observe(stage); me.complete ? lay() : me.addEventListener('load', lay); document.fonts.ready.then(() => { lockW = 0; lay(); });
 })();

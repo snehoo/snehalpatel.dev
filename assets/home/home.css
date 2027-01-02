@@ -19,7 +19,7 @@ canvas,img{display:block}
 .hero{position:relative;min-height:max(640px,calc(var(--vh,1svh)*100));overflow:hidden;background:linear-gradient(var(--navy) 0 84%,var(--floor) 84%)}
 .hero__sky i{position:absolute;font-family:var(--display);font-style:normal;line-height:1;animation:tw 4s infinite ease-in-out}
 @keyframes tw{0%,100%{opacity:.85}50%{opacity:.28}}
-.hero__copy{position:absolute;z-index:5;left:var(--pad);top:44%;translate:0 -50%;width:min(40vw,620px)}
+.hero__copy{position:absolute;z-index:5;left:var(--pad);top:44%;translate:0 -50%;width:min(40vw,740px)}
 .hero__name{font-weight:700;font-size:clamp(1rem,1.2vw,1.2rem)}
 h1{margin-top:14px;font-size:clamp(4rem,7vw,8rem);line-height:.84}
 .hero__line{margin-top:24px;max-width:34ch;font-size:clamp(1.02rem,1.3vw,1.25rem);color:var(--soft)}

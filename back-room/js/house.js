@@ -64,41 +64,43 @@ function grain(g, x, y, w, h, hue, sat, l, k = 26) {
   if (rnd() < .28) { const cx = x + w * rr(.2, .8), cy = y + h * rr(.3, .7); for (let r = 1; r < 6; r++) { g.strokeStyle = `hsla(${hue - 6} ${sat}% ${l - 20}% / .14)`; g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, r * 9, r * 2.6, 0, 0, 7); g.stroke(); } }
   g.restore();
 }
-function textures() {
+// Building is cut into small pieces with a pause after each, so the room on screen keeps moving while this one gets ready.
+const breathe = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 150); });
+async function textures() {
   const t = {};
   const planks = (g, w, h) => { const rows = 16, rh = h / rows; for (let r = 0; r < rows; r++) { const off = (r * .37 % 1) * w * .5; for (let k = -1; k < 3; k++) { const x = off + k * w / 2, s0 = seed; { seed = (r * 736878703 + ((k + 2) % 2) * 1047290041 + 12345) % 2147483647; rnd(); const l = rr(48, 58), hu = rr(27, 33); grain(g, x, r * rh, w / 2, rh, hu, 33, l); seed = s0; } g.fillStyle = 'rgba(40,22,10,.55)'; g.fillRect(x, r * rh, 2, rh); } g.fillStyle = 'rgba(40,22,10,.42)'; g.fillRect(0, r * rh, w, 1.6); } };
-  t.floor = tex(2048, 1024, [4, 2], planks);
-  t.oak = tex(512, 512, [1.1, .7], (g, w, h) => grain(g, 0, 0, w, h, 31, 36, 58, 90));
-  t.teak = tex(512, 512, [1.1, .7], (g, w, h) => grain(g, 0, 0, w, h, 23, 42, 34, 90));
-  t.tile = tex(512, 512, [1.2, 1.2], (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = `hsl(${rr(30, 40)} 12% ${rr(76, 81)}%)`; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } speckle(g, w, w, 5000, .05, '90,70,50'); g.strokeStyle = 'rgba(110,100,90,.55)'; g.lineWidth = 3; for (let i = 0; i < 2; i++) g.strokeRect(i * w / 2, -9, w / 2, w + 18), g.strokeRect(-9, i * w / 2, w + 18, w / 2); });
-  t.zellige = tex(512, 512, [.6, .6], (g, w) => { const n = 6, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = `hsl(${rr(186, 198)} ${rr(24, 34)}% ${rr(48, 62)}%)`; g.fillRect(i * s, j * s, s, s); const q = g.createLinearGradient(i * s, j * s, i * s + s, j * s + s); q.addColorStop(0, `rgba(255,255,255,${rr(0, .22)})`); q.addColorStop(1, `rgba(0,30,40,${rr(0, .16)})`); g.fillStyle = q; g.fillRect(i * s, j * s, s, s); g.strokeStyle = 'rgba(240,236,226,.75)'; g.lineWidth = 3.4; g.strokeRect(i * s, j * s, s, s); } });
-  t.weave = tex(256, 256, [.16, .16], (g, w) => { g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, w, w); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = ((x + y) % 2 ? 226 : 246) + rr(-16, 9); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x * 8, y * 8, 7, 7); } });
-  t.plaster = tex(512, 512, [2.2, 2.2], (g, w) => { g.fillStyle = '#f7f7f7'; g.fillRect(0, 0, w, w); for (let i = 0; i < 260; i++) { const r = rr(20, 90), x = rnd() * w, y = rnd() * w, d = rnd() < .5; for (const ox of [-w, 0, w]) for (const oy of [-w, 0, w]) { const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, d ? 'rgba(200,192,182,.022)' : 'rgba(255,255,255,.05)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); } } speckle(g, w, w, 5000, .025); });
-  t.stone = tex(512, 512, [1.4, 1.4], (g, w) => { g.fillStyle = '#e8e3da'; g.fillRect(0, 0, w, w); speckle(g, w, w, 16000, .13, '110,95,80'); });
-  t.rug = tex(1024, 720, null, (g, w, h) => {
+  await breathe(); t.floor = tex(2048, 1024, [4, 2], planks);
+  await breathe(); t.oak = tex(512, 512, [1.1, .7], (g, w, h) => grain(g, 0, 0, w, h, 31, 36, 58, 90));
+  await breathe(); t.teak = tex(512, 512, [1.1, .7], (g, w, h) => grain(g, 0, 0, w, h, 23, 42, 34, 90));
+  await breathe(); t.tile = tex(512, 512, [1.2, 1.2], (g, w) => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = `hsl(${rr(30, 40)} 12% ${rr(76, 81)}%)`; g.fillRect(i * w / 2, j * w / 2, w / 2, w / 2); } speckle(g, w, w, 5000, .05, '90,70,50'); g.strokeStyle = 'rgba(110,100,90,.55)'; g.lineWidth = 3; for (let i = 0; i < 2; i++) g.strokeRect(i * w / 2, -9, w / 2, w + 18), g.strokeRect(-9, i * w / 2, w + 18, w / 2); });
+  await breathe(); t.zellige = tex(512, 512, [.6, .6], (g, w) => { const n = 6, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = `hsl(${rr(186, 198)} ${rr(24, 34)}% ${rr(48, 62)}%)`; g.fillRect(i * s, j * s, s, s); const q = g.createLinearGradient(i * s, j * s, i * s + s, j * s + s); q.addColorStop(0, `rgba(255,255,255,${rr(0, .22)})`); q.addColorStop(1, `rgba(0,30,40,${rr(0, .16)})`); g.fillStyle = q; g.fillRect(i * s, j * s, s, s); g.strokeStyle = 'rgba(240,236,226,.75)'; g.lineWidth = 3.4; g.strokeRect(i * s, j * s, s, s); } });
+  await breathe(); t.weave = tex(256, 256, [.16, .16], (g, w) => { g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, w, w); for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const v = ((x + y) % 2 ? 226 : 246) + rr(-16, 9); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x * 8, y * 8, 7, 7); } });
+  await breathe(); t.plaster = tex(512, 512, [2.2, 2.2], (g, w) => { g.fillStyle = '#f7f7f7'; g.fillRect(0, 0, w, w); for (let i = 0; i < 260; i++) { const r = rr(20, 90), x = rnd() * w, y = rnd() * w, d = rnd() < .5; for (const ox of [-w, 0, w]) for (const oy of [-w, 0, w]) { const q = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); q.addColorStop(0, d ? 'rgba(200,192,182,.022)' : 'rgba(255,255,255,.05)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); } } speckle(g, w, w, 5000, .025); });
+  await breathe(); t.stone = tex(512, 512, [1.4, 1.4], (g, w) => { g.fillStyle = '#e8e3da'; g.fillRect(0, 0, w, w); speckle(g, w, w, 16000, .13, '110,95,80'); });
+  await breathe(); t.rug = tex(1024, 720, null, (g, w, h) => {
     g.fillStyle = '#e6dcc9'; g.fillRect(0, 0, w, h);
     const arc = (x, y, r, c, n) => { for (let i = 0; i < n; i++) { g.strokeStyle = c; g.lineWidth = 15; g.beginPath(); g.arc(x, y, r - i * 32, 0, 7); g.stroke(); } };
     g.save(); g.beginPath(); g.rect(46, 46, w - 92, h - 92); g.clip();
     arc(130, h - 40, 330, '#c98d58', 4); arc(w - 90, 90, 400, '#7f98ad', 5); g.fillStyle = '#d9ae66'; g.beginPath(); g.arc(w * .5, h * .56, 58, 0, 7); g.fill(); g.restore();
     g.strokeStyle = '#8b98a3'; g.lineWidth = 7; g.strokeRect(34, 34, w - 68, h - 68);
     for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(80,60,40,${rr(.02, .1)})`; g.fillRect(0, y, w, 1.6); } speckle(g, w, h, 26000, .1, '70,55,40'); });
-  t.bedrug = tex(256, 384, null, (g, w, h) => { g.fillStyle = '#d8cdbb'; g.fillRect(0, 0, w, h); for (let y = 14; y < h; y += 26) { g.fillStyle = '#b9a68c66'; g.fillRect(0, y, w, 7); } speckle(g, w, h, 6000, .12, '70,55,40'); });
+  await breathe(); t.bedrug = tex(256, 384, null, (g, w, h) => { g.fillStyle = '#d8cdbb'; g.fillRect(0, 0, w, h); for (let y = 14; y < h; y += 26) { g.fillStyle = '#b9a68c66'; g.fillRect(0, y, w, 7); } speckle(g, w, h, 6000, .12, '70,55,40'); });
   const paper = (g, w, h) => { g.fillStyle = '#f2ebdd'; g.fillRect(0, 0, w, h); };
-  t.art = [
+  await breathe(); t.art = [
     (g, w, h) => { paper(g, w, h); g.fillStyle = '#e0a04c'; g.beginPath(); g.arc(w * .56, h * .36, w * .2, 0, 7); g.fill(); g.fillStyle = '#54789f'; g.beginPath(); g.ellipse(w * .3, h * .86, w * .5, h * .3, 0, 0, 7); g.fill(); g.fillStyle = '#2f4a63'; g.beginPath(); g.ellipse(w * .85, h * .94, w * .5, h * .26, 0, 0, 7); g.fill(); g.clearRect(0, 0, 0, 0); g.strokeStyle = '#f2ebdd'; g.lineWidth = w * .2; g.strokeRect(0, 0, w, h); },
     (g, w, h) => { paper(g, w, h); for (const [r, c] of [[.33, '#c7774a'], [.25, '#e6b878'], [.17, '#f2ebdd'], [.11, '#47839a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(w * (.5 - r), h * .8); g.lineTo(w * (.5 - r), h * .48); g.arc(w * .5, h * .48, w * r, Math.PI, 0); g.lineTo(w * (.5 + r), h * .8); g.fill(); } },
     (g, w, h) => { paper(g, w, h); g.strokeStyle = '#33414c'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(w * .5, h * .84); g.quadraticCurveTo(w * .47, h * .5, w * .54, h * .2); g.stroke(); for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { g.save(); g.translate(w * .5, h * (.74 - i * .078)); g.rotate(s * (.9 - i * .05)); g.fillStyle = i % 3 === 1 ? '#c98c8f' : '#5b8c7e'; g.beginPath(); g.ellipse(0, -w * .13, w * .042, w * .125, 0, 0, 7); g.fill(); g.restore(); } },
   ].map(f => tex(256, 336, null, f));
-  t.tvart = tex(640, 356, null, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#6f8ea3'); q.addColorStop(.55, '#e8c79a'); q.addColorStop(1, '#d9a878'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#fbe3b0'; g.beginPath(); g.arc(w * .64, h * .46, 34, 0, 7); g.fill(); ['#a98f86', '#6f7d86', '#48606d', '#2c414e'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (.55 + i * .1) + Math.sin(x * .011 * (1 + i * .3) + i * 2) * 26 + Math.sin(x * .031 + i) * 8); g.lineTo(w, h); g.fill(); }); speckle(g, w, h, 9000, .05); });
-  t.blob = tex(128, 128, null, (g, w) => { const im = g.createImageData(w, w); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const e = v => { const q = clamp((.5 - Math.abs(v / (w - 1) - .5)) / .3); return ease(q); }; im.data[(y * w + x) * 4 + 3] = 255 * e(x) * e(y); } g.putImageData(im, 0, 0); });
+  await breathe(); t.tvart = tex(640, 356, null, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#6f8ea3'); q.addColorStop(.55, '#e8c79a'); q.addColorStop(1, '#d9a878'); g.fillStyle = q; g.fillRect(0, 0, w, h); g.fillStyle = '#fbe3b0'; g.beginPath(); g.arc(w * .64, h * .46, 34, 0, 7); g.fill(); ['#a98f86', '#6f7d86', '#48606d', '#2c414e'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (.55 + i * .1) + Math.sin(x * .011 * (1 + i * .3) + i * 2) * 26 + Math.sin(x * .031 + i) * 8); g.lineTo(w, h); g.fill(); }); speckle(g, w, h, 9000, .05); });
+  await breathe(); t.blob = tex(128, 128, null, (g, w) => { const im = g.createImageData(w, w); for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const e = v => { const q = clamp((.5 - Math.abs(v / (w - 1) - .5)) / .3); return ease(q); }; im.data[(y * w + x) * 4 + 3] = 255 * e(x) * e(y); } g.putImageData(im, 0, 0); });
   // the view: low sun, haze, far towers, tree tops. Drawn tiny on purpose, so it reads as out of focus
-  t.view = tex(320, 160, null, (g, w, h) => {
+  await breathe(); t.view = tex(320, 160, null, (g, w, h) => {
     const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#9db9cf'); s.addColorStop(.3, '#e3d3bd'); s.addColorStop(.52, '#ffd9a0'); s.addColorStop(.66, '#ffc27c'); s.addColorStop(1, '#d99c66'); g.fillStyle = s; g.fillRect(0, 0, w, h);
     const q = g.createRadialGradient(w * .4, h * .42, 0, w * .4, h * .42, w * .3); q.addColorStop(0, 'rgba(255,250,228,1)'); q.addColorStop(.18, 'rgba(255,236,190,.75)'); q.addColorStop(1, 'rgba(255,214,150,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h);
     for (const [c, lo, hi, n] of [['rgba(232,190,142,.6)', .3, .42, 22], ['rgba(188,152,124,.7)', .36, .52, 18]]) for (let i = 0; i < n; i++) { const x = i / n * w + rr(-6, 6), y = h * rr(lo, hi), bw = rr(7, 15); g.fillStyle = c; g.fillRect(x, y, bw, h); g.fillStyle = 'rgba(255,226,170,.35)'; for (let k = 0; k < 7; k++) g.fillRect(x + 1 + rnd() * (bw - 3), y + 3 + rnd() * 34, 1.4, 1.4); }
     for (let i = 0; i < 240; i++) { const x = rnd() * w, y = h * (.64 + rnd() * .4), r = rr(4, 13); g.fillStyle = `hsla(${rr(62, 98)} ${rr(24, 40)}% ${rr(20, 40)}% / .75)`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
     for (let i = 0; i < 130; i++) { g.fillStyle = `rgba(255,214,140,${rr(.1, .4)})`; g.beginPath(); g.arc(rnd() * w, h * (.62 + rnd() * .3), rr(1, 4), 0, 7); g.fill(); } g.imageSmoothingQuality = 'high'; const sm = canvas(110, 55, q => { q.imageSmoothingQuality = 'high'; q.drawImage(g.canvas, 0, 0, 110, 55); }); g.drawImage(sm, 0, 0, w, h); });
-  t.paper = tex(512, 512, [1, 1], (g, w) => { g.fillStyle = NAVY; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(120,150,230,.13)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(120,150,230,.05)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, w); g.moveTo(0, i * w / 4); g.lineTo(w, i * w / 4); g.stroke(); } });
+  await breathe(); t.paper = tex(512, 512, [1, 1], (g, w) => { g.fillStyle = NAVY; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(120,150,230,.13)'; g.lineWidth = 2; g.strokeRect(0, 0, w, w); g.strokeStyle = 'rgba(120,150,230,.05)'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, w); g.moveTo(0, i * w / 4); g.lineTo(w, i * w / 4); g.stroke(); } });
   return t;
 }
 
@@ -351,7 +353,8 @@ export async function mountHouse(cv, opts = {}) {
   const S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .05, 120); cam.rotation.order = 'YXZ';
   const u = v => ({ value: v }), U = { uP: u(0), uInk: u(1), uW: u(1), uR: u(0), uFloor: u(0), uRoof: u(0), uGI: u(1), uEnv: u(0), uLamp: u(0), uSky: u(new T.Color(1, 1, 1)), uP0: u(new T.Vector3(3, 1.45, 3.8)), tGI: u(null), gO: u(new T.Vector3()), gN: u(new T.Vector3(1, 1, 1)), gC: u(.2), gR: u(1) };
   await loadLight(U);
-  const tx = textures(), M = materials(tx, U), solids = [];
+  const tx = await textures(), M = materials(tx, U), solids = [];
+  for (const t of Object.values(tx).flat()) { await breathe(); R.initTexture(t); }
 
   // paper, drawing, pen tip
   tx.paper.repeat.set(1, 1); const paper = new T.Mesh(new T.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new T.ShaderMaterial({ toneMapped: false, uniforms: { t: u(tx.paper), k: u(1), cut: u(0), c: u(new T.Color(NAVY)) }, vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform sampler2D t; uniform vec3 c; uniform float k,cut; varying vec3 p; void main(){ if(cut>1.5||cut>.5&&p.z<6.8) discard; vec3 g=texture2D(t,p.xz*.5).rgb; float r=length((p.xz-vec2(4.5,3.5))/vec2(1.25,1.)); vec3 q=mix(g,c,smoothstep(3.,11.,r)); q+=vec3(.006,.009,.024)*smoothstep(9.,0.,r); gl_FragColor=vec4(mix(c,q,k),1.);\n#include <colorspace_fragment>\n }' })); paper.position.y = -.03; S.add(paper);
@@ -359,6 +362,7 @@ export async function mountHouse(cv, opts = {}) {
   const pen = drawPlan(new Pen()), ink = pen.mesh(U); S.add(ink); pen.tips.sort((a, b) => a[0] - b[0]);
   const nib = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, uniforms: { a: u(1) }, vertexShader: 'varying vec2 q; void main(){ q=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float a; varying vec2 q; void main(){ float r=length(q)*2.; float d=(1.-smoothstep(.13,.17,r))+.32*pow(max(0.,1.-r),2.); gl_FragColor=vec4(1.,.86,.5,d*a); }' })); nib.renderOrder = 9; S.add(nib);
 
+  await breathe();
   // shell, floors, ceiling
   const world = new T.Group(); S.add(world); const shell = buildShell(M, solids); world.add(shell.G);
   const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); depth.onBeforeCompile = s => { s.uniforms.uR = U.uR; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBase,aLag; uniform float uR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n' + RISE); }; shell.G.traverse(o => { if (o.isMesh) o.customDepthMaterial = depth; });
@@ -368,12 +372,14 @@ export async function mountHouse(cv, opts = {}) {
   world.add(floors, ceil);
   const roof = new T.Mesh(new T.BoxGeometry(1, .12, D), new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); roof.castShadow = true; roof.frustumCulled = false; world.add(roof);
 
+  await breathe();
   // things that only make sense with a ceiling: fan, pendant, cove
   const inn = new Piece(M); { const fx = 2.3, fz = 3.75; inn.add(cyl(.05, .05, .04, 20), 'white', fx, H - .02, fz); inn.add(cyl(.011, .011, .26, 8), 'white', fx, H - .16, fz); inn.add(lathe([[0, 0], [.085, .01], [.1, .05], [.06, .1], [0, .11]]), 'white', fx, H - .37, fz); for (let i = 0; i < 3; i++) { const g = soft(.5, .009, .115, .004, 0, 1); g.translate(.36, 0, 0); inn.add(g, 'oak', fx, H - .33, fz, i * 2.0944 + .5, .13, 0, false); }
     inn.add(cyl(.004, .004, .85, 6), 'black', 4.25, H - .42, 1.75, 0, 0, 0, false); inn.add(lathe([[.03, .17], [.09, .14], [.17, .03], [.18, 0], [.165, .03], [.085, .13], [.03, .155]], 36), 'brass', 4.25, H - 1.0, 1.75, 0, 0, 0, false); inn.add(new T.SphereGeometry(.04, 14, 10), 'glow', 4.25, H - .93, 1.75, 0, 0, 0, false);
     inn.add(box(5, .1, .05), 'ceil', 2.7, H - .05, .8); }
   const inner = inn.build(['brass', 'glow']); world.add(inner); const innBoxes = inn.boxes;
 
+  await breathe();
   // curtains, outside view, front step
   const cur = new Piece(M), zC = 3.9; { cur.add(cyl(.013, .013, 3.3, 10), 'brass', .36, 2.4, zC, 0, Math.PI / 2, 0, false); for (const [z, w, f] of [[2.52, .46, 5], [5.26, .5, 5]]) cur.add(drape(w, 2.36, f, .038, z).rotateY(Math.PI / 2), 'curtain', .36, 1.2, z, 0, 0, 0, false); for (const [z, w] of [[2.98, .62], [4.86, .5]]) cur.add(drape(w, 2.34, 6, .022, z).rotateY(Math.PI / 2), 'sheer', .29, 1.2, z, 0, 0, 0, false);
     cur.add(cyl(.011, .011, 2.3, 8), 'brass', 8.7, 2.33, 2.1, 0, Math.PI / 2, 0, false); for (const z of [1.13, 3.07]) cur.add(drape(.36, 2.25, 4, .032, z).rotateY(Math.PI / 2), 'curtain', 8.7, 1.17, z, 0, 0, 0, false); }
@@ -388,11 +394,13 @@ export async function mountHouse(cv, opts = {}) {
   const rail = new Piece(M); rail.add(box(.03, .03, 2.7), 'black', -.12, 1.02, 3.9); for (const z of [2.58, 3.9, 5.22]) rail.add(box(.03, 1, .03), 'black', -.12, .51, z, 0, 0, 0, false); rail.add(box(.01, .9, 2.6), 'clear', -.12, .5, 3.9, 0, 0, 0, false); const railing = rail.build(); world.add(railing);
 
   // furniture
-  const items = PLAN.furniture.map((f, i) => {
+  const items = [];
+  for (const f of PLAN.furniture) {
+    await breathe();
     const p = new Piece(M); F[f.type](p, ...f.size); const g = p.build(), o = new T.Group(), r = -(f.turn || 0) * Math.PI / 180; g.rotation.y = r; o.add(g); o.position.set(f.at[0], 0, f.at[1]); world.add(o); const m = new T.Matrix4().makeRotationY(r).setPosition(f.at[0], 0, f.at[1]); for (const [b, k] of p.boxes) solids.push([b.clone().applyMatrix4(m), k, f.type]);
     let blob = null; if (!['rug', 'bedrug', 'shower'].includes(f.type)) { const q = f.type === 'lamp' ? .5 : 1, sz = ['rubber', 'palm', 'round'].includes(f.type) ? [.62, .62] : f.size; blob = new T.Mesh(new T.PlaneGeometry(sz[0] * 1.28 + .12, sz[1] * 1.28 + .12).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: tx.blob, color: '#1a0f08', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); blob.position.set(f.at[0], ['table', 'sofa', 'tv'].includes(f.type) ? .021 : .004, f.at[1]); blob.rotation.y = r; blob.renderOrder = 1; blob.userData.k = .62 * q; world.add(blob); }
-    return { f, o, g, blob };
-  });
+    items.push({ f, o, g, blob });
+  }
   const order = ['counter', 'rug', 'bedrug', 'wardrobe', 'fridge', 'bed', 'tv', 'sofa', 'toilet', 'basin', 'shower', 'shelf', 'table', 'round', 'side', 'chair', 'lamp', 'rubber', 'palm']; [...items].sort((a, b) => order.indexOf(a.f.type) - order.indexOf(b.f.type)).forEach((it, i, l) => { it.t = .45 + i / l.length * .115; });
 
   // one sun
@@ -441,9 +449,25 @@ export async function mountHouse(cv, opts = {}) {
 
   // reflections: photograph the finished living room once, reuse it everywhere
   const pm = new T.PMREMGenerator(R), blank = pm.fromScene(new T.Scene()); S.environment = blank.texture;
-  narrow = false; asp = 1.6; makeTrack(); apply(1, 0, 0); sig = ''; const ct = new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType }), cc = new T.CubeCamera(.05, 60, ct); cc.position.copy(U.uP0.value); S.add(cc); U.uEnv.value = 0; R.shadowMap.needsUpdate = true; cc.update(R, S); S.remove(cc); const env = pm.fromCubemap(ct.texture); S.environment = env.texture; blank.dispose(); ct.dispose(); pm.dispose();
-
-  R.compile(S, cam); // so nothing stutters the first time it appears
+  narrow = false; asp = 1.6; makeTrack(); apply(1, 0, 0); sig = ''; const ct = new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType }), cc = new T.CubeCamera(.05, 60, ct); cc.position.copy(U.uP0.value); S.add(cc); U.uEnv.value = 0;
+  // The graphics card prepares every surface in the background (this used to freeze the page for seconds on a first visit):
+  // once for the reflection photo, once for the screen.
+  const shade = new T.Group(); for (const m of [depth, ...[T.BackSide, T.DoubleSide].map(side => new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side }))]) shade.add(new T.Mesh(roof.geometry, m));
+  await breathe(); R.setRenderTarget(ct); const forShade = R.compileAsync(shade, cam, S); R.setRenderTarget(null); await forShade;
+  await breathe(); R.setRenderTarget(ct); const forPhoto = R.compileAsync(S, cam); R.setRenderTarget(null); await forPhoto;
+  await breathe(); await R.compileAsync(S, cam);
+  // let the card finish before giving it more, otherwise the next call waits for it
+  const gl = R.getContext(), rest = async () => { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; i < 90; i++) { await breathe(); if (!f || gl.clientWaitSync(f, 0, 0) !== gl.TIMEOUT_EXPIRED) break; } if (f) gl.deleteSync(f); };
+  // first use of each surface, one at a time: in the photo, then in one hidden pixel of the screen
+  const first = new Map(), shown = []; S.traverse(o => { if (!o.isMesh) return; shown.push([o, o.visible, o.frustumCulled]); if (!first.has(o.material)) first.set(o.material, o); });
+  const groups = []; S.traverse(o => { if (!o.isMesh && !o.visible) { groups.push(o); o.visible = true; } });
+  for (const [o] of shown) { o.visible = false; o.frustumCulled = false; }
+  for (const o of first.values()) { o.visible = true; R.setRenderTarget(ct, 0); R.render(S, cam); R.setRenderTarget(null); R.setScissorTest(true); R.setScissor(0, 0, 1, 1); R.render(S, cam); R.setScissorTest(false); o.visible = false; await rest(); }
+  for (const [o, v, f] of shown) { o.visible = v; o.frustumCulled = f; } for (const o of groups) o.visible = false;
+  R.shadowMap.needsUpdate = true; cc.coordinateSystem = R.coordinateSystem; cc.updateCoordinateSystem(); cc.updateMatrixWorld(); ct.texture.generateMipmaps = false;
+  for (let i = 0; i < 6; i++) { R.setRenderTarget(ct, i); R.render(S, cc.children[i]); R.setRenderTarget(null); await rest(); }
+  S.remove(cc); await breathe(); const env = pm.fromCubemap(ct.texture); S.environment = env.texture; blank.dispose(); ct.dispose(); pm.dispose();
+  await breathe();
 
   // ---------------------------------------------------------------- driving it
   let want = clamp(opts.progress || 0), cur0 = want, tx0 = 0, ty0 = 0, px = 0, py = 0, raf = 0, last = 0, dead = false; const still = opts.reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches;

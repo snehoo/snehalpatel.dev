@@ -192,18 +192,15 @@
 
   /* ---------- 3 the boring job ---------- */
   const st = $$('.st'), jobEnd = $('#jobEnd');
-  // Plays by itself once it is on screen, so it never waits on a scroll. Scrolling on hurries it along, but every
-  // step still gets its turn. Scrolling back rewinds it. Step 4 is the closing line.
-  const DWELL = small.matches ? [2600, 3000, 2600, 1900] : [1700, 2100, 1900, 1700], QUICK = 420;
-  let step = -1, since = 0, lastWant = -1;
+  // Plays by itself once it is on screen, so it never waits on a scroll. Scrolling on hurries it along, but every step
+  // still gets time to finish. It only ever moves forward: a small scroll back must not undo a step. Starts afresh once
+  // the room is fully off screen. Step 4 is the closing line.
+  const DWELL = small.matches ? [2600, 3000, 2600, 1900] : [1700, 2100, 1900, 1700], QUICK = [650, 800, 750, 600];
+  let step = -1, since = 0;
   function job(now) {
-    const s = P.job; if (!s.seen) { if (s.r.top > 0) step = lastWant = -1; return; }
-    const want = s.enter < .7 ? -1 : s.p < .14 ? 0 : s.p < .3 ? 1 : s.p < .46 ? 2 : s.p < .62 ? 3 : 4, was = step, gone = now - since;
-    if (want < 0) step = -1;
-    else if (step < 0) step = 0;
-    else if (want < lastWant) step = Math.min(step, want);
-    else if (step < 4 && gone > (want > step ? QUICK : DWELL[step])) step++;
-    lastWant = want;
+    const s = P.job, was = step, gone = now - since; if (!s.seen) { if (s.r.top > 0) step = -1; else return; }
+    else if (step < 0) { if (s.enter >= .7) step = 0; }
+    else if (step < 4) { const want = s.p < .14 ? 0 : s.p < .3 ? 1 : s.p < .46 ? 2 : s.p < .62 ? 3 : 4; if (gone > (want > step ? QUICK[step] : DWELL[step])) step++; }
     if (step === was) return;
     since = now; const at = Math.min(step, 3);
     st.forEach((e, i) => { e.classList.toggle('on', small.matches ? i === at : i <= at); e.classList.toggle('past', i < at); });
@@ -265,9 +262,10 @@
   let H = null, houseAsked = false; const hv = $('#houseCv');
   function house() {
     const s = P.house, r = s.r;
-    if (!houseAsked && r.top < vh * 3.2 && r.bottom > -vh) {
+    // start while people read "Which one is you?", so the house is ready before the boring job plays
+    if (!houseAsked && (P.trades.enter > .3 || r.top < vh * 4.4) && r.bottom > -vh) {
       houseAsked = true;
-      import('./house.js').then(m => m.mountHouse(hv, {})).then(h => { H = h; H.resize(); H.setProgress(P.house.p); })
+      import('./house.js?v=2').then(m => m.mountHouse(hv, {})).then(h => { H = h; H.resize(); H.setProgress(P.house.p); })
         .catch(e => { $('#house').classList.add('house--flat'); console.warn('house', e); });
     }
     if (H && s.seen) { H.setProgress(s.p); H.setPointer(tx, ty); }

@@ -64,8 +64,8 @@
       best = { s: row.s, put: icos.map((f, i) => { const w = Math.max(row.s, lw[i]), x = edge + cell * (i + .5) - w / 2; return { f, b: box(x, row.y, x + w, row.y + row.s * .9 + lh) }; }) };
     } else {
       // two on each side of him: level with his head, and lower down
-      const want = { quote: [m.l - 30, m.t + mh * .03], chat: [gap, m.t + mh * .03], house: [gap, m.t + mh * .62], video: [m.l - 70, m.t + mh * .5] };
-      for (let s = Math.min(126, Math.max(96, W * .08)); s >= 64; s *= .95) {
+      const want = { quote: [m.l - 30, m.t + mh * .03], chat: [gap, m.t + mh * .03], house: [gap, m.t + mh * .49], video: [m.l - 70, m.t + mh * .5] };
+      for (let s = Math.min(126, Math.max(96, W * .08)); s >= 72; s *= .96) {
         const put = [];
         icos.forEach((f, i) => {
           const w = Math.max(s, lw[i]), h = s * .9 + lh, [wx, wy] = want[f.k]; let win = null, min = 1e9;
@@ -76,8 +76,9 @@
           }
           if (win) put.push(win);
         });
-        const far = Math.max(...put.map(q => q.c)); if (put.length === icos.length && (!best || far < best.far - 40)) best = { s, put, far };
-        if (best && best.far < 130) break;
+        const far = Math.max(...put.map(q => q.c)), mid = (put.find(q => q.f.k === 'house') || { c: 1e9 }).c; // the house has the tightest spot, between his elbow and the door: shrink a little to fit it there
+        if (put.length === icos.length && (!best || far < best.far - 40 || mid < best.mid - 25)) best = { s, put, far, mid };
+        if (best && best.far < 130 && best.mid < 30) break;
       }
       best = best || { s: 64, put: [] };
     }

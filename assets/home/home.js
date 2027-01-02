@@ -4,10 +4,11 @@
   if (calm) $('#stage').classList.add('is-open');
   const stage = $('#stage'), me = $('#me'), door = $('#door'), cord = $('#cord'), hero = $('.hero');
 
-  // stars
-  const cols = ['#3D83F7', '#2DD4EE', '#E44AD4', '#4ADE80', '#FBAB2C', '#9745E1'];
-  [[5, 9, 30], [18, 5, 20], [35, 12, 24], [52, 6, 34], [74, 24, 22], [96, 30, 30], [3, 74, 24], [31, 78, 28], [80, 14, 18], [49, 30, 16]].forEach(([x, y, s], i) => {
-    const e = document.createElement('i'); e.textContent = '+'; e.style.cssText = `--x:${x}%;--y:${y}%;--s:${s}px;--c:${cols[i % 6]};--d:${-i * .7}s`; $('.hero__sky').append(e);
+  // eight jobs floating round him, most telling first: a small screen shows as many as have room
+  const JOBS = [['quote', 'Quote ready'], ['chat', 'Reply sent'], ['house', 'Plan in 3D'], ['video', 'Video made'], ['star', 'Review asked'], ['bell', 'Reminder sent'], ['site', 'Site made new'], ['posts', 'Posts lined up']];
+  const icos = JOBS.map(([k, t], i) => {
+    const e = document.createElement('div'), cv = document.createElement('canvas'), b = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--n', i);
+    cv.width = cv.height = 300; cv.dataset.s = k; cv.dataset.in = .8; b.textContent = t; e.append(cv, b); stage.append(e); return { k, e, cv, b };
   });
 
   // stickers: redrawn a few times a second, only while on screen
@@ -15,7 +16,7 @@
   let boil = 0; const paint = o => Stickers.draw(o.cv, o.cv.dataset.s, boil);
   const io = new IntersectionObserver(es => es.forEach(e => { const o = list.find(o => o.cv === e.target); o.vis = e.isIntersecting; if (o.vis && !o.done) { o.done = 1; paint(o); } }), { rootMargin: '15%' });
   list.forEach(o => io.observe(o.cv));
-  if (!calm) setInterval(() => { if (document.hidden || document.documentElement.style.overflow === 'hidden') return; boil = (boil + 1) % 4; for (const o of list) if (o.vis) paint(o); }, 210);
+  if (!calm) setInterval(() => { if (document.hidden || document.documentElement.style.overflow === 'hidden') return; boil = (boil + 1) % 4; for (const o of list) if (o.vis && !o.cv.busy) paint(o); }, 210);
 
   // the line
   const [c0, c1] = cord.children; let len = 0, k = calm ? 1 : 0;
@@ -25,9 +26,63 @@
     const g = x1 - x0, low = Math.min(o.height - 16, y0 + o.height * .05), r = Math.min(30, g * .16), cx = x0 + g * .46;
     const p = `M ${x0} ${y0} C ${x0 + g * .12} ${low + 6}, ${cx - g * .2} ${low}, ${cx} ${low - 4} C ${cx + r * 1.5} ${low - 8}, ${cx + r * 1.3} ${low - r * 2.1}, ${cx} ${low - r * 2} C ${cx - r * 1.3} ${low - r * 1.9}, ${cx - r * 1.1} ${low - 2}, ${cx + r * .6} ${low} C ${cx + g * .34} ${low + 4}, ${x1 - g * .02} ${low - 6}, ${x1} ${y1}`;
     for (const e of [c0, c1]) e.setAttribute('d', p);
-    len = c1.getTotalLength(); for (const e of [c0, c1]) e.style.strokeDasharray = len + ' ' + (len + 40); draw();
+    len = c1.getTotalLength(); for (const e of [c0, c1]) e.style.strokeDasharray = len + ' ' + (len + 40); draw(); place();
   }
   function draw() { for (const e of [c0, c1]) e.style.strokeDashoffset = len * (1 - k); cord.style.visibility = k > .002 ? 'visible' : 'hidden'; }
+
+  // Icons only go where there is room. Everything that matters (him, the door and its sign, the words, the
+  // button, the line) is measured, then each icon takes the free spot nearest to where it would like to be.
+  const box = (l, t, r, b) => ({ l, t, r, b }), hit = (a, b, g) => a.l < b.r + g && a.r > b.l - g && a.t < b.b + g && a.b > b.t - g;
+  function place() {
+    const o = stage.getBoundingClientRect(), W = o.width, H = o.height, rel = r => box(r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top), no = [];
+    for (const e of document.querySelectorAll('.hero__copy > *:not(.hero__act), .hero__act > *')) { const g = document.createRange(); g.selectNodeContents(e); for (const r of e.matches('.btn') ? [e.getBoundingClientRect()] : g.getClientRects()) no.push(rel(r)); }
+    const m = rel(me.getBoundingClientRect()), mw = m.r - m.l, mh = m.b - m.t;
+    for (const [a, b, c, d] of [[.12, 0, .8, .32], [0, .28, 1, .64], [.12, .6, .82, .88], [0, .85, .92, 1]]) no.push(box(m.l + mw * a, m.t + mh * b, m.l + mw * c, m.t + mh * d));
+    const d = rel(door.getBoundingClientRect()), dh = d.b - d.t; no.push(box(d.l, d.t - dh * .03, d.r, d.b + dh * .1), rel($('.door__sign').getBoundingClientRect()));
+    for (let i = 0; i <= len; i += 14) { const q = c1.getPointAtLength(i); no.push(box(q.x - 9, q.y - 9, q.x + 9, q.y + 9)); }
+    const small = W <= 560, pad = small ? 6 : 18, gap = (m.r + d.l) / 2, low = H * .84, N = small ? 5 : 8;
+    const want = { quote: [m.l - 40, m.t - 10], chat: [d.r, d.t - dh * .3], house: [gap, m.t + mh * .3], video: [m.l - 50, m.t + mh * .4], star: [gap, m.t - 20], bell: [m.l - 90, m.t + mh * .75], site: [W * .14, H * .88], posts: [W * .2, H * .06] };
+    const lw = icos.map(f => f.b.offsetWidth), lh = icos[0].b.offsetHeight; let best = null;
+    for (let s = Math.min(150, Math.max(small ? 78 : 112, W * .1)); s >= (small ? 46 : 84); s *= .94) {
+      const put = [];
+      icos.forEach((f, i) => {
+        const w = Math.max(s, lw[i]), h = s * .9 + lh, [wx, wy] = want[f.k]; let win = null, min = 1e9; if (put.length >= N) return;
+        for (let y = 14; y <= H - h - 14; y += 8) for (let x = 12; x <= W - w - 12; x += 8) {
+          let c = Math.hypot(x + w / 2 - wx, y + h / 2 - wy); if (c >= min) continue;
+          for (const q of put) c += Math.max(0, s * 1.7 - Math.hypot(x + w / 2 - (q.b.l + q.b.r) / 2, y + h / 2 - (q.b.t + q.b.b) / 2)) * 1.4; if (c >= min) continue;
+          const b = box(x, y, x + w, y + h); if (no.some(n => hit(b, n, pad)) || put.some(n => hit(b, n.b, small ? 4 : 10))) continue;
+          min = c; win = { f, b };
+        }
+        if (win) put.push(win);
+      });
+      if (!best || put.length > best.put.length) best = { s, put };
+      if (put.length === N) break;
+    }
+    for (const f of icos) { const w = best.put.find(q => q.f === f); f.e.classList.toggle('off', !w); if (w) Object.assign(f.e.style, { left: w.b.l + 'px', top: w.b.t + 'px', width: w.b.r - w.b.l + 'px' }); f.cv.style.width = best.s + 'px'; f.cv.style.marginBottom = -best.s * .1 + 'px'; }
+
+    // plus signs in a few blues, scattered where nothing else is
+    const sky = $('.hero__sky'), blue = ['#3D83F7', '#7FB2FF', '#2A5FC4', '#2DD4EE', '#A9CBFF', '#1F4796'], all = no.concat(best.put.map(q => q.b)); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; sky.textContent = '';
+    for (let i = 0, tries = 0, n = Math.max(11, Math.min(20, W * H / 62000)); i < n && tries < 600; tries++) {
+      const z = [15, 34, 21, 27, 13, 40, 18][i % 7] * (small ? .8 : 1), x = 6 + rnd() * (W - z - 12), y = 8 + rnd() * (low - z - 16), q = box(x, y, x + z * .6, y + z); if (all.some(n => hit(q, n, 7))) continue;
+      all.push(box(x - 24, y - 24, x + z + 24, y + z + 24)); const e = document.createElement('i'); e.textContent = '+'; e.style.cssText = `left:${x}px;top:${y}px;font-size:${z}px;color:${blue[i % 6]};animation-delay:${-rnd() * 6}s;animation-duration:${3.4 + rnd() * 3}s`; sky.append(e); i++;
+    }
+  }
+
+  // A tap squashes the icon, then it pops, bursts and does its job. It settles back on its own.
+  function play(f) {
+    if (f.cv.busy || f.e.classList.contains('off')) return; f.cv.busy = true; const t0 = performance.now(), HOLD = 3000; f.e.classList.add('did');
+    (function step(now) {
+      const t = Math.max(0, now - t0), end = t > HOLD, q = Math.min(1, Math.max(0, (t - 130) / 560));
+      const z = calm ? 1 : t < 130 ? 1 - .24 * (t / 130) : 1 - .24 * Math.exp(-6 * q) * Math.cos(q * 11) , k = calm ? (end ? 0 : 1) : end ? Math.max(0, 1 - (t - HOLD) / 260) : Math.min(1, Math.max(0, (t - 150) / 950));
+      if (end) f.e.classList.remove('did');
+      if (t > HOLD + 270) { f.cv.busy = false; Stickers.draw(f.cv, f.k, boil); return; }
+      Stickers.draw(f.cv, f.k, boil, { k, z, r: calm ? 0 : Math.sin(q * 15) * .13 * (1 - q), t: calm ? 0 : (t - 130) / 720 }); requestAnimationFrame(step);
+    })(t0);
+  }
+  for (const f of icos) { f.e.addEventListener('click', () => { touched = performance.now(); play(f); }); }
+  // now and then one does its job by itself, so nobody has to guess that they move
+  let touched = 0, turn = 0;
+  if (!calm) setInterval(() => { if (document.hidden || scrollY > innerHeight * .5 || document.documentElement.style.overflow === 'hidden' || performance.now() - touched < 9000 || performance.now() < 7000) return; const on = icos.filter(f => !f.e.classList.contains('off')); if (on.length) play(on[turn++ * 2 % on.length + (turn > on.length / 2 && on.length % 2 === 0 ? 1 : 0)] || on[0]); }, 5600);
 
   const start = performance.now() + 500, tag = $('#tag');
   function tick(now) {

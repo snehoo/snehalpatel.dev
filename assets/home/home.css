@@ -17,8 +17,8 @@ canvas,img{display:block}
 
 /* hero */
 .hero{position:relative;min-height:max(640px,100svh);overflow:hidden;background:linear-gradient(var(--navy) 0 84%,var(--floor) 84%)}
-.hero__sky i{position:absolute;font:var(--s)/1 var(--display);color:var(--c);left:var(--x);top:var(--y);animation:tw 3.6s var(--d) infinite ease-in-out}
-@keyframes tw{50%{opacity:.25}}
+.hero__sky i{position:absolute;font-family:var(--display);font-style:normal;line-height:1;animation:tw 4s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.85}50%{opacity:.28}}
 .hero__copy{position:absolute;z-index:5;left:var(--pad);top:44%;translate:0 -50%;width:min(40vw,620px)}
 .hero__name{font-weight:700;font-size:clamp(1rem,1.2vw,1.2rem)}
 h1{margin-top:14px;font-size:clamp(4rem,7.7vw,8rem);line-height:.84}
@@ -46,7 +46,6 @@ h1{margin-top:14px;font-size:clamp(4rem,7.7vw,8rem);line-height:.84}
 .cord path{fill:none;stroke-linecap:round;stroke-linejoin:round}.c0{stroke:var(--ink);stroke-width:18}.c1{stroke:var(--yel);stroke-width:9}
 
 
-@keyframes bob{50%{transform:translateY(-7px) rotate(2deg)}}
 .stk{width:100%;height:auto;transition:transform .25s}
 
 
@@ -149,7 +148,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;pa
 
 @media (min-width:901px) and (max-height:760px){h1{font-size:clamp(4rem,6.9vw,7rem)}}
 @media (max-width:900px),(max-width:1100px) and (orientation:portrait){
-  .hero__sky i:nth-child(-n+6),.hero__sky i:nth-child(n+9){display:none}
   
   .tag{top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(90px)}
 }
@@ -171,5 +169,15 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;pa
 @media (max-width:360px) and (max-height:600px){.hero{min-height:600px}.hero__copy{top:14px}.me{height:250px}.door{height:180px}.door__sign{font-size:20px}}
 @media (min-width:1000px) and (max-width:1100px) and (orientation:portrait){h1{font-size:8.2rem}.hero__copy{top:44px}}
 .hero__copy{pointer-events:none}.hero__copy .btn{pointer-events:auto}
-@media (max-width:560px) and (min-height:761px){.me{height:min(50svh,440px);left:28%}.door{height:min(36svh,320px);right:6vw}}
+@media (max-width:560px) and (min-height:761px){.me{height:min(45svh,400px);left:28%}.door{height:min(33svh,290px);right:6vw}}
 @media (min-width:561px) and (max-width:1100px) and (orientation:portrait){.door{perspective:2600px}.door__sign{bottom:calc(100% + 26px)}}
+
+/* the jobs that float round him */
+.ico{position:absolute;z-index:4;display:grid;justify-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;animation:drift calc(8s + var(--n)*.7s) calc(var(--n)*-1.9s) infinite ease-in-out}
+.ico.off{visibility:hidden;pointer-events:none}
+.ico canvas{height:auto;aspect-ratio:1;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.ico span{white-space:nowrap;padding:2px 8px 3px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:7px;font:19px/1 var(--display);opacity:0;transform:translateY(-8px) scale(.8);transition:opacity .18s,transform .3s cubic-bezier(.3,1.8,.5,1)}
+.ico.did span{opacity:1;transform:none;transition-delay:.5s}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(5px,-5px) rotate(1deg)}50%{transform:translate(1px,-8px) rotate(3deg)}75%{transform:translate(-5px,-3px) rotate(0deg)}}
+@media (hover:hover){.ico:hover canvas{transform:scale(1.07) rotate(-5deg)}}
+@media (max-width:560px){.ico span{font-size:14px;padding:1px 5px 2px;border-width:2px}@keyframes drift{0%,100%{transform:translate(0,0) rotate(-2deg)}50%{transform:translate(2px,-4px) rotate(3deg)}}}

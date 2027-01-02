@@ -4,8 +4,8 @@
   if (calm) $('#stage').classList.add('is-open');
   const stage = $('#stage'), me = $('#me'), door = $('#door'), cord = $('#cord'), hero = $('.hero');
 
-  // eight jobs floating round him, most telling first: a small screen shows as many as have room
-  const JOBS = [['quote', 'Quote ready'], ['chat', 'Reply sent'], ['house', 'Plan in 3D'], ['video', 'Video made'], ['star', 'Review asked'], ['bell', 'Reminder sent'], ['site', 'Site made new'], ['posts', 'Posts lined up']];
+  // five jobs floating round him, most telling first: a small screen shows as many as have room
+  const JOBS = [['quote', 'Quote ready'], ['chat', 'Reply sent'], ['house', 'Plan in 3D'], ['video', 'Video made'], ['site', 'Site made new']];
   const icos = JOBS.map(([k, t], i) => {
     const e = document.createElement('div'), cv = document.createElement('canvas'), b = document.createElement('span'); e.className = 'ico'; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--n', i);
     cv.width = cv.height = 300; cv.dataset.s = k; cv.dataset.in = .8; b.textContent = t; e.append(cv, b); stage.append(e); return { k, e, cv, b };
@@ -40,8 +40,8 @@
     for (const [a, b, c, d] of [[.12, 0, .8, .32], [0, .28, 1, .64], [.12, .6, .82, .88], [0, .85, .92, 1]]) no.push(box(m.l + mw * a, m.t + mh * b, m.l + mw * c, m.t + mh * d));
     const d = rel(door.getBoundingClientRect()), dh = d.b - d.t; no.push(box(d.l, d.t - dh * .03, d.r, d.b + dh * .1), rel($('.door__sign').getBoundingClientRect()));
     for (let i = 0; i <= len; i += 14) { const q = c1.getPointAtLength(i); no.push(box(q.x - 9, q.y - 9, q.x + 9, q.y + 9)); }
-    const small = W <= 560, pad = small ? 6 : 18, gap = (m.r + d.l) / 2, low = H * .84, N = small ? 5 : 8;
-    const want = { quote: [m.l - 40, m.t - 10], chat: [d.r, d.t - dh * .3], house: [gap, m.t + mh * .3], video: [m.l - 50, m.t + mh * .4], star: [gap, m.t - 20], bell: [m.l - 90, m.t + mh * .75], site: [W * .14, H * .88], posts: [W * .2, H * .06] };
+    const small = W <= 560, pad = small ? 6 : 18, gap = (m.r + d.l) / 2, low = H * .84, N = small ? 4 : 5;
+    const want = { quote: [m.l - 40, m.t - 10], chat: [d.r, d.t - dh * .3], house: [gap, m.t + mh * .3], video: [m.l - 50, m.t + mh * .4], site: [W * .14, H * .88] };
     const lw = icos.map(f => f.b.offsetWidth), lh = icos[0].b.offsetHeight; let best = null;
     for (let s = Math.min(150, Math.max(small ? 78 : 112, W * .1)); s >= (small ? 46 : 84); s *= .94) {
       const put = [];
@@ -82,7 +82,7 @@
   for (const f of icos) { f.e.addEventListener('click', () => { touched = performance.now(); play(f); }); }
   // now and then one does its job by itself, so nobody has to guess that they move
   let touched = 0, turn = 0;
-  if (!calm) setInterval(() => { if (document.hidden || scrollY > innerHeight * .5 || document.documentElement.style.overflow === 'hidden' || performance.now() - touched < 9000 || performance.now() < 7000) return; const on = icos.filter(f => !f.e.classList.contains('off')); if (on.length) play(on[turn++ * 2 % on.length + (turn > on.length / 2 && on.length % 2 === 0 ? 1 : 0)] || on[0]); }, 5600);
+  if (!calm) setInterval(() => { if (document.hidden || scrollY > innerHeight * .5 || document.documentElement.style.overflow === 'hidden' || performance.now() - touched < 9000 || performance.now() < 7000) return; const on = icos.filter(f => !f.e.classList.contains('off')); if (on.length) play(on[turn++ % on.length]); }, 5600);
 
   const start = performance.now() + 500, tag = $('#tag');
   function tick(now) {
